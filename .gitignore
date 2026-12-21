@@ -1,0 +1,23 @@
+# Maven / Java
+target/
+*.class
+*.jar
+*.war
+*.log
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+
+# Yerel yapilandirma ve gizli bilgiler
+application-local.yml
+application-local.properties
+.env
+
+# OS
+Thumbs.db
+.DS_Store
