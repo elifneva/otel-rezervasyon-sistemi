@@ -1,0 +1,30 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: otel-rezervasyon
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:otel_db}?serverTimezone=Europe/Istanbul&useUnicode=true&characterEncoding=utf8
+    username: ${DB_USER:root}
+    password: ${DB_PASS:root}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: none
+    open-in-view: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+        format_sql: false
+  jackson:
+    time-zone: Europe/Istanbul
+
+jwt:
+  # En az 32 byte base64 kodlanmis gizli anahtar (uretimde JWT_SECRET ortam degiskeniyle verin)
+  secret: ${JWT_SECRET:T3RlbFJlemVydmFzeW9uU2lzdGVtaUd1dmVubGlKd3RBbmFodGFyaTIwMjY=}
+  expiration-ms: ${JWT_EXPIRATION_MS:86400000}
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
