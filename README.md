@@ -16,7 +16,10 @@ otel-rezervasyon-sistemi/
 │   ├── 06_seed_data.sql          # Örnek veri (24 oda, 50 misafir, 200+ rezervasyon)
 │   └── 07_index_performance.sql  # İndeksli vs indekssiz performans ölçüm betiği
 ├── backend/                      # Spring Boot REST API + statik frontend
-└── docs/                         # (Sonraki aşama) ER diyagramı, rapor, Postman koleksiyonu
+└── docs/                         # ER diyagramı, proje raporu ve Postman koleksiyonu
+    ├── er_diyagrami.svg
+    ├── proje_raporu.md
+    └── postman_collection.json
 ```
 
 ## Zorunlu Veritabanı Nesneleri
@@ -98,10 +101,17 @@ spring:
 
 `database/07_index_performance.sql` betiği ana tabloları etkilemeden 200.000 satırlık `rezervasyon_perf` ve 100.000 satırlık `misafir_perf` tablolarını oluşturarak `EXPLAIN ANALYZE` ile indeks öncesi/sonrası farkı gösterir.
 
-## Sonraki Adımlar (Planlanan)
+## Teslim Belgeleri
 
-- [ ] ER diyagramı (3NF açıklaması ile)
-- [ ] İndeks performans raporu (ekran görüntüleri ve tablolar)
-- [ ] Postman koleksiyonu
+- **Proje Raporu:** [docs/proje_raporu.md](docs/proje_raporu.md) *(normalizasyon, veritabanı nesneleri, gerçek `EXPLAIN ANALYZE` sonuçları ve test senaryoları)*
+- **ER Diyagramı:** [docs/er_diyagrami.svg](docs/er_diyagrami.svg)
+- **Postman Koleksiyonu:** [docs/postman_collection.json](docs/postman_collection.json)
+
+## Durum
+
+- [x] ER diyagramı (3NF açıklaması ile)
+- [x] İndeks performans raporu (gerçek `EXPLAIN ANALYZE` ölçümleri)
+- [x] Postman koleksiyonu
 - [x] E-posta bildirimi (bonus - kayıt ve rezervasyon onayı)
-- [ ] Tanıtım videosu senaryosu (çakışma engeli, ROLLBACK, trigger logları)
+- [x] Aylık rapor grafikle gösterimi (bonus - Chart.js)
+- [ ] Tanıtım videosu (YouTube)

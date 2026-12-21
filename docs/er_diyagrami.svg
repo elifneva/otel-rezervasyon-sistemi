@@ -1,0 +1,298 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 920" width="1400" height="920" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <filter id="shadow" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.10"/>
+    </filter>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/>
+    </marker>
+    <marker id="arrowDash" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#0f766e"/>
+    </marker>
+  </defs>
+
+  <!-- Arka plan -->
+  <rect width="1400" height="920" fill="#f8fafc"/>
+
+  <!-- Baslik -->
+  <rect x="0" y="0" width="1400" height="54" fill="#1e293b"/>
+  <text x="40" y="34" fill="#ffffff" font-size="20" font-weight="700">Otel Rezervasyon ve Konaklama Yönetim Sistemi — ER Diyagramı (3NF)</text>
+  <text x="1360" y="33" fill="#cbd5e1" font-size="13" text-anchor="end">MySQL 8.0 (InnoDB, otel_db) • 13 Tablo • Elif Öztürk</text>
+
+  <!-- Iliski cizgileri (kutularin arkasinda) -->
+  <g fill="none" stroke="#475569" stroke-width="1.8">
+    <!-- oda_tipi -> sezon_fiyati (1:N) -->
+    <line x1="290" y1="155" x2="370" y2="155" marker-end="url(#arrow)"/>
+    <!-- oda_tipi -> oda (1:N) -->
+    <line x1="165" y1="231" x2="165" y2="310" marker-end="url(#arrow)"/>
+    <!-- oda -> rezervasyon (1:N) -->
+    <line x1="290" y1="395" x2="370" y2="395" marker-end="url(#arrow)"/>
+    <!-- oda -> temizlik_kaydi (1:N) -->
+    <line x1="165" y1="466" x2="165" y2="585" marker-end="url(#arrow)"/>
+    <!-- personel -> kullanici (1:0..1) -->
+    <line x1="970" y1="155" x2="1070" y2="155" marker-end="url(#arrow)"/>
+    <!-- misafir -> kullanici (1:0..1) -->
+    <line x1="1205" y1="310" x2="1205" y2="275" marker-end="url(#arrow)"/>
+    <!-- personel -> konaklama (1:N) -->
+    <line x1="845" y1="231" x2="845" y2="310" marker-end="url(#arrow)"/>
+    <!-- rezervasyon -> konaklama (1:0..1) -->
+    <line x1="635" y1="395" x2="720" y2="395" marker-end="url(#arrow)"/>
+    <!-- misafir -> rezervasyon (1:N) -->
+    <path d="M 1070 490 L 1045 490 L 1045 554 L 515 554 L 515 532" marker-end="url(#arrow)"/>
+    <!-- personel -> temizlik_kaydi (1:N) -->
+    <path d="M 720 212 L 678 212 L 678 564 L 250 564 L 250 585" marker-end="url(#arrow)"/>
+    <!-- konaklama -> odeme (1:N) -->
+    <line x1="845" y1="466" x2="845" y2="585" marker-end="url(#arrow)"/>
+    <!-- konaklama -> konaklama_hizmeti (1:N) -->
+    <path d="M 970 432 L 1015 432 L 1015 660 L 1070 660" marker-end="url(#arrow)"/>
+    <!-- ek_hizmet -> konaklama_hizmeti (1:N) -->
+    <line x1="1205" y1="790" x2="1205" y2="763" marker-end="url(#arrow)"/>
+  </g>
+
+  <!-- Trigger log iliskileri (kesikli cizgi) -->
+  <g fill="none" stroke="#0f766e" stroke-width="1.6" stroke-dasharray="6,4">
+    <!-- rezervasyon -> islem_log -->
+    <line x1="435" y1="532" x2="435" y2="585" marker-end="url(#arrowDash)"/>
+    <!-- odeme -> islem_log -->
+    <line x1="720" y1="665" x2="635" y2="665" marker-end="url(#arrowDash)"/>
+  </g>
+
+  <!-- Kardinalite etiketleri -->
+  <g font-size="11" font-weight="700" fill="#1e293b">
+    <text x="300" y="148">1</text><text x="353" y="148">N</text>
+    <text x="172" y="247">1</text><text x="172" y="302">N</text>
+    <text x="300" y="388">1</text><text x="353" y="388">N</text>
+    <text x="172" y="482">1</text><text x="172" y="576">N</text>
+    <text x="980" y="148">1</text><text x="1038" y="148">0..1</text>
+    <text x="1212" y="303">1</text><text x="1212" y="290">0..1</text>
+    <text x="852" y="247">1</text><text x="852" y="302">N</text>
+    <text x="645" y="388">1</text><text x="688" y="388">0..1</text>
+    <text x="1055" y="484">1</text><text x="522" y="546">N</text>
+    <text x="703" y="206">1</text><text x="256" y="580">N</text>
+    <text x="852" y="482">1</text><text x="852" y="576">N</text>
+    <text x="978" y="425">1</text><text x="1053" y="654">N</text>
+    <text x="1212" y="784">1</text><text x="1212" y="775">N</text>
+    <text x="380" y="562" fill="#0f766e" font-size="10">TRIGGER</text>
+    <text x="648" y="658" fill="#0f766e" font-size="10">TRIGGER</text>
+  </g>
+
+  <!-- 1. oda_tipi -->
+  <g transform="translate(40,75)" filter="url(#shadow)">
+    <rect width="250" height="156" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.6"/>
+    <rect width="250" height="32" rx="8" fill="#1d4ed8"/>
+    <rect y="22" width="250" height="10" fill="#1d4ed8"/>
+    <text x="12" y="21" fill="#fff" font-size="14" font-weight="700">oda_tipi</text>
+    <g font-size="12" fill="#1e293b">
+      <text x="12" y="54"><tspan fill="#b45309" font-weight="700">PK</tspan>  id : INT</text>
+      <text x="12" y="76"><tspan fill="#7c3aed" font-weight="700">UK</tspan>  ad : VARCHAR(50)</text>
+      <text x="12" y="98">     kapasite : INT</text>
+      <text x="12" y="120">     aciklama : VARCHAR(255)</text>
+      <text x="12" y="142">     temel_fiyat : DECIMAL(10,2)</text>
+    </g>
+  </g>
+
+  <!-- 2. sezon_fiyati -->
+  <g transform="translate(370,75)" filter="url(#shadow)">
+    <rect width="265" height="156" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.6"/>
+    <rect width="265" height="32" rx="8" fill="#1d4ed8"/>
+    <rect y="22" width="265" height="10" fill="#1d4ed8"/>
+    <text x="12" y="21" fill="#fff" font-size="14" font-weight="700">sezon_fiyati</text>
+    <g font-size="12" fill="#1e293b">
+      <text x="12" y="54"><tspan fill="#b45309" font-weight="700">PK</tspan>  id : INT</text>
+      <text x="12" y="76"><tspan fill="#0369a1" font-weight="700">FK</tspan>  oda_tipi_id : INT</text>
+      <text x="12" y="98">     baslangic_tarihi : DATE</text>
+      <text x="12" y="120">     bitis_tarihi : DATE</text>
+      <text x="12" y="142">     gecelik_fiyat : DECIMAL(10,2)</text>
+    </g>
+  </g>
+
+  <!-- 3. personel -->
+  <g transform="translate(720,75)" filter="url(#shadow)">
+    <rect width="250" height="156" rx="8" fill="#ffffff" stroke="#4338ca" stroke-width="1.6"/>
+    <rect width="250" height="32" rx="8" fill="#4338ca"/>
+    <rect y="22" width="250" height="10" fill="#4338ca"/>
+    <text x="12" y="21" fill="#fff" font-size="14" font-weight="700">personel</text>
+    <g font-size="12" fill="#1e293b">
+      <text x="12" y="54"><tspan fill="#b45309" font-weight="700">PK</tspan>  id : INT</text>
+      <text x="12" y="76">     ad : VARCHAR(60)</text>
+      <text x="12" y="98">     soyad : VARCHAR(60)</text>
+      <text x="12" y="120">     gorev : VARCHAR(30)</text>
+      <text x="12" y="142">     ise_giris_tarihi : DATE</text>
+    </g>
+  </g>
+
+  <!-- 4. kullanici -->
+  <g transform="translate(1070,75)" filter="url(#shadow)">
+    <rect width="270" height="200" rx="8" fill="#ffffff" stroke="#4338ca" stroke-width="1.6"/>
+    <rect width="270" height="32" rx="8" fill="#4338ca"/>
+    <rect y="22" width="270" height="10" fill="#4338ca"/>
+    <text x="12" y="21" fill="#fff" font-size="14" font-weight="700">kullanici</text>
+    <g font-size="12" fill="#1e293b">
+      <text x="12" y="54"><tspan fill="#b45309" font-weight="700">PK</tspan>  id : INT</text>
+      <text x="12" y="76"><tspan fill="#7c3aed" font-weight="700">UK</tspan>  kullanici_adi : VARCHAR(50)</text>
+      <text x="12" y="98">     sifre_hash : VARCHAR(100)</text>
+      <text x="12" y="120">     rol : VARCHAR(20)</text>
+      <text x="12" y="142"><tspan fill="#0369a1" font-weight="700">FK</tspan>  misafir_id : INT NULL</text>
+      <text x="12" y="164"><tspan fill="#0369a1" font-weight="700">FK</tspan>  personel_id : INT NULL</text>
+      <text x="12" y="186">     aktif : TINYINT(1)</text>
+    </g>
+  </g>
+
+  <!-- 5. oda -->
+  <g transform="translate(40,310)" filter="url(#shadow)">
+    <rect width="250" height="156" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.6"/>
+    <rect width="250" height="32" rx="8" fill="#1d4ed8"/>
+    <rect y="22" width="250" height="10" fill="#1d4ed8"/>
+    <text x="12" y="21" fill="#fff" font-size="14" font-weight="700">oda</text>
+    <g font-size="12" fill="#1e293b">
+      <text x="12" y="54"><tspan fill="#b45309" font-weight="700">PK</tspan>  id : INT</text>
+      <text x="12" y="76"><tspan fill="#7c3aed" font-weight="700">UK</tspan>  oda_no : VARCHAR(10)</text>
+      <text x="12" y="98">     kat : INT</text>
+      <text x="12" y="120"><tspan fill="#0369a1" font-weight="700">FK</tspan>  oda_tipi_id : INT</text>
+      <text x="12" y="142">     durum : VARCHAR(20)</text>
+    </g>
+  </g>
+
+  <!-- 6. rezervasyon -->
+  <g transform="translate(370,310)" filter="url(#shadow)">
+    <rect width="265" height="222" rx="8" fill="#ffffff" stroke="#b91c1c" stroke-width="1.8"/>
+    <rect width="265" height="32" rx="8" fill="#b91c1c"/>
+    <rect y="22" width="265" height="10" fill="#b91c1c"/>
+    <text x="12" y="21" fill="#fff" font-size="14" font-weight="700">rezervasyon</text>
+    <g font-size="12" fill="#1e293b">
+      <text x="12" y="54"><tspan fill="#b45309" font-weight="700">PK</tspan>  id : INT</text>
+      <text x="12" y="76"><tspan fill="#0369a1" font-weight="700">FK</tspan>  misafir_id : INT</text>
+      <text x="12" y="98"><tspan fill="#0369a1" font-weight="700">FK</tspan>  oda_id : INT</text>
+      <text x="12" y="120">     giris_tarihi : DATE</text>
+      <text x="12" y="142">     cikis_tarihi : DATE</text>
+      <text x="12" y="164">     kisi_sayisi : INT</text>
+      <text x="12" y="186">     durum : VARCHAR(20)</text>
+      <text x="12" y="208">     olusturma_tarihi : DATETIME</text>
+    </g>
+  </g>
+
+  <!-- 7. konaklama -->
+  <g transform="translate(720,310)" filter="url(#shadow)">
+    <rect width="250" height="156" rx="8" fill="#ffffff" stroke="#b91c1c" stroke-width="1.8"/>
+    <rect width="250" height="32" rx="8" fill="#b91c1c"/>
+    <rect y="22" width="250" height="10" fill="#b91c1c"/>
+    <text x="12" y="21" fill="#fff" font-size="14" font-weight="700">konaklama</text>
+    <g font-size="12" fill="#1e293b">
+      <text x="12" y="54"><tspan fill="#b45309" font-weight="700">PK</tspan>  id : INT</text>
+      <text x="12" y="76"><tspan fill="#0369a1" font-weight="700">FK/UK</tspan> rezervasyon_id : INT</text>
+      <text x="12" y="98">     gercek_giris : DATETIME</text>
+      <text x="12" y="120">     gercek_cikis : DATETIME NULL</text>
+      <text x="12" y="142"><tspan fill="#0369a1" font-weight="700">FK</tspan>  personel_id : INT</text>
+    </g>
+  </g>
+
+  <!-- 8. misafir -->
+  <g transform="translate(1070,310)" filter="url(#shadow)">
+    <rect width="270" height="200" rx="8" fill="#ffffff" stroke="#4338ca" stroke-width="1.6"/>
+    <rect width="270" height="32" rx="8" fill="#4338ca"/>
+    <rect y="22" width="270" height="10" fill="#4338ca"/>
+    <text x="12" y="21" fill="#fff" font-size="14" font-weight="700">misafir</text>
+    <g font-size="12" fill="#1e293b">
+      <text x="12" y="54"><tspan fill="#b45309" font-weight="700">PK</tspan>  id : INT</text>
+      <text x="12" y="76">     ad : VARCHAR(60)</text>
+      <text x="12" y="98">     soyad : VARCHAR(60)</text>
+      <text x="12" y="120"><tspan fill="#7c3aed" font-weight="700">UK</tspan>  kimlik_no : VARCHAR(20)</text>
+      <text x="12" y="142">     telefon : VARCHAR(20)</text>
+      <text x="12" y="164"><tspan fill="#7c3aed" font-weight="700">UK</tspan>  eposta : VARCHAR(100)</text>
+      <text x="12" y="186">     dogum_tarihi : DATE NULL</text>
+    </g>
+  </g>
+
+  <!-- 9. temizlik_kaydi -->
+  <g transform="translate(40,585)" filter="url(#shadow)">
+    <rect width="250" height="156" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="1.6"/>
+    <rect width="250" height="32" rx="8" fill="#0f766e"/>
+    <rect y="22" width="250" height="10" fill="#0f766e"/>
+    <text x="12" y="21" fill="#fff" font-size="14" font-weight="700">temizlik_kaydi</text>
+    <g font-size="12" fill="#1e293b">
+      <text x="12" y="54"><tspan fill="#b45309" font-weight="700">PK</tspan>  id : INT</text>
+      <text x="12" y="76"><tspan fill="#0369a1" font-weight="700">FK</tspan>  oda_id : INT</text>
+      <text x="12" y="98"><tspan fill="#0369a1" font-weight="700">FK</tspan>  personel_id : INT</text>
+      <text x="12" y="120">     tarih : DATETIME</text>
+      <text x="12" y="142">     durum : VARCHAR(20)</text>
+    </g>
+  </g>
+
+  <!-- 10. islem_log -->
+  <g transform="translate(370,585)" filter="url(#shadow)">
+    <rect width="265" height="178" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="1.6" stroke-dasharray="5,3"/>
+    <rect width="265" height="32" rx="8" fill="#0f766e"/>
+    <rect y="22" width="265" height="10" fill="#0f766e"/>
+    <text x="12" y="21" fill="#fff" font-size="14" font-weight="700">islem_log</text>
+    <g font-size="12" fill="#1e293b">
+      <text x="12" y="54"><tspan fill="#b45309" font-weight="700">PK</tspan>  id : INT</text>
+      <text x="12" y="76">     tablo_adi : VARCHAR(50)</text>
+      <text x="12" y="98">     islem_turu : VARCHAR(10)</text>
+      <text x="12" y="120">     kayit_id : INT</text>
+      <text x="12" y="142">     detay : TEXT</text>
+      <text x="12" y="164">     islem_zamani : DATETIME</text>
+    </g>
+  </g>
+
+  <!-- 11. odeme -->
+  <g transform="translate(720,585)" filter="url(#shadow)">
+    <rect width="250" height="156" rx="8" fill="#ffffff" stroke="#15803d" stroke-width="1.6"/>
+    <rect width="250" height="32" rx="8" fill="#15803d"/>
+    <rect y="22" width="250" height="10" fill="#15803d"/>
+    <text x="12" y="21" fill="#fff" font-size="14" font-weight="700">odeme</text>
+    <g font-size="12" fill="#1e293b">
+      <text x="12" y="54"><tspan fill="#b45309" font-weight="700">PK</tspan>  id : INT</text>
+      <text x="12" y="76"><tspan fill="#0369a1" font-weight="700">FK</tspan>  konaklama_id : INT</text>
+      <text x="12" y="98">     tutar : DECIMAL(10,2)</text>
+      <text x="12" y="120">     odeme_turu : VARCHAR(10)</text>
+      <text x="12" y="142">     tarih : DATETIME</text>
+    </g>
+  </g>
+
+  <!-- 12. konaklama_hizmeti -->
+  <g transform="translate(1070,585)" filter="url(#shadow)">
+    <rect width="270" height="178" rx="8" fill="#ffffff" stroke="#15803d" stroke-width="1.6"/>
+    <rect width="270" height="32" rx="8" fill="#15803d"/>
+    <rect y="22" width="270" height="10" fill="#15803d"/>
+    <text x="12" y="21" fill="#fff" font-size="14" font-weight="700">konaklama_hizmeti</text>
+    <g font-size="12" fill="#1e293b">
+      <text x="12" y="54"><tspan fill="#b45309" font-weight="700">PK</tspan>  id : INT</text>
+      <text x="12" y="76"><tspan fill="#0369a1" font-weight="700">FK</tspan>  konaklama_id : INT</text>
+      <text x="12" y="98"><tspan fill="#0369a1" font-weight="700">FK</tspan>  ek_hizmet_id : INT</text>
+      <text x="12" y="120">     adet : INT</text>
+      <text x="12" y="142">     birim_fiyat : DECIMAL(10,2)*</text>
+      <text x="12" y="164">     tarih : DATETIME</text>
+    </g>
+  </g>
+
+  <!-- 13. ek_hizmet -->
+  <g transform="translate(1070,790)" filter="url(#shadow)">
+    <rect width="270" height="108" rx="8" fill="#ffffff" stroke="#15803d" stroke-width="1.6"/>
+    <rect width="270" height="32" rx="8" fill="#15803d"/>
+    <rect y="22" width="270" height="10" fill="#15803d"/>
+    <text x="12" y="21" fill="#fff" font-size="14" font-weight="700">ek_hizmet</text>
+    <g font-size="12" fill="#1e293b">
+      <text x="12" y="54"><tspan fill="#b45309" font-weight="700">PK</tspan>  id : INT</text>
+      <text x="12" y="76"><tspan fill="#7c3aed" font-weight="700">UK</tspan>  ad : VARCHAR(80)</text>
+      <text x="12" y="98">     birim_fiyat : DECIMAL(10,2)</text>
+    </g>
+  </g>
+
+  <!-- Lejant -->
+  <g transform="translate(40,796)">
+    <rect width="930" height="96" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+    <text x="18" y="26" font-size="13" font-weight="700" fill="#1e293b">Açıklama</text>
+    <g font-size="12" fill="#334155">
+      <text x="18" y="50"><tspan fill="#b45309" font-weight="700">PK</tspan> = Birincil Anahtar (AUTO_INCREMENT)</text>
+      <text x="295" y="50"><tspan fill="#0369a1" font-weight="700">FK</tspan> = Yabancı Anahtar (ON DELETE RESTRICT/SET NULL)</text>
+      <text x="645" y="50"><tspan fill="#7c3aed" font-weight="700">UK</tspan> = Benzersiz Kısıt (UNIQUE B-Tree İndeks)</text>
+      <rect x="18" y="65" width="14" height="12" rx="2" fill="#1d4ed8"/><text x="38" y="76">Oda ve Fiyatlandırma</text>
+      <rect x="195" y="65" width="14" height="12" rx="2" fill="#4338ca"/><text x="215" y="76">Kullanıcı / Aktörler</text>
+      <rect x="370" y="65" width="14" height="12" rx="2" fill="#b91c1c"/><text x="390" y="76">Rezervasyon / Konaklama</text>
+      <rect x="570" y="65" width="14" height="12" rx="2" fill="#15803d"/><text x="590" y="76">Ödeme / Ek Hizmet</text>
+      <rect x="735" y="65" width="14" height="12" rx="2" fill="#0f766e"/><text x="755" y="76">Operasyon &amp; Log</text>
+    </g>
+  </g>
+  <text x="40" y="908" font-size="10.5" fill="#64748b">* konaklama_hizmeti.birim_fiyat: ek_hizmet fiyatındaki sonradan değişimlerin geçmiş faturaları bozmaması için tarihsel fiyat anlık görüntüsü (snapshot) olarak tutulur.</text>
+</svg>
