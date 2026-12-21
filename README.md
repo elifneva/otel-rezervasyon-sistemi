@@ -1,0 +1,92 @@
+# Otel Rezervasyon ve Konaklama Yönetim Sistemi
+
+Veritabanı Yönetim Sistemleri dersi projesi. **Spring Boot (Java 17)**, **MySQL 8.0** ve **Bootstrap 5 / Chart.js** kullanılarak geliştirilmiştir.
+
+## Proje Yapısı
+
+```
+otel-rezervasyon-sistemi/
+├── database/
+│   ├── 00_hepsi.sql              # Tüm betikleri sırasıyla çalıştıran betik
+│   ├── 01_schema.sql             # 13 tablo (3NF, InnoDB, utf8mb4, CHECK/FK)
+│   ├── 02_triggers.sql           # Çakışma, oda durumu ve islem_log tetikleyicileri
+│   ├── 03_procedures.sql         # Fonksiyon ve saklı prosedürler (+ transaction)
+│   ├── 04_views.sql              # Görünümler (VIEW)
+│   ├── 05_indexes.sql            # İndeksler
+│   ├── 06_seed_data.sql          # Örnek veri (24 oda, 50 misafir, 200+ rezervasyon)
+│   └── 07_index_performance.sql  # İndeksli vs indekssiz performans ölçüm betiği
+├── backend/                      # Spring Boot REST API + statik frontend
+└── docs/                         # (Sonraki aşama) ER diyagramı, rapor, Postman koleksiyonu
+```
+
+## Zorunlu Veritabanı Nesneleri
+
+| Gereksinim | Nesne Adı | Dosya |
+|---|---|---|
+| Trigger (çakışma) | `trg_rezervasyon_cakisma_ins`, `trg_rezervasyon_cakisma_upd` | `database/02_triggers.sql` |
+| Trigger (oda durumu) | `trg_konaklama_checkin`, `trg_konaklama_checkout` | `database/02_triggers.sql` |
+| Trigger (işlem logu) | `trg_log_rezervasyon_{ins,upd,del}`, `trg_log_odeme_{ins,upd,del}` | `database/02_triggers.sql` |
+| Function (sezon fiyatı) | `fn_rezervasyon_tutari` | `database/03_procedures.sql` |
+| Stored Procedure (boş oda) | `sp_bos_odalar` | `database/03_procedures.sql` |
+| Stored Procedure (tutar) | `sp_konaklama_tutari` | `database/03_procedures.sql` |
+| Stored Procedure (aylık rapor) | `sp_aylik_rapor` | `database/03_procedures.sql` |
+| Stored Procedure (check-in) | `sp_check_in` | `database/03_procedures.sql` |
+| Transaction (check-out + ROLLBACK) | `sp_check_out` | `database/03_procedures.sql` |
+| View (bugün giriş/çıkış) | `vw_bugun_giris_cikis` | `database/04_views.sql` |
+| View (oda durumu & temizlik) | `vw_oda_durumu` | `database/04_views.sql` |
+| İndeksler | `idx_rez_oda_tarih`, `idx_rez_giris`, `idx_rez_cikis`, `idx_rez_misafir_durum`, `idx_odeme_tarih`, `idx_sezon_tip_tarih` | `database/05_indexes.sql` |
+
+## Kurulum ve Çalıştırma
+
+### 1. Veritabanını Oluşturma (MySQL 8.0.16+)
+
+`database/` klasörü içinde MySQL istemcisi ile betikleri sırasıyla çalıştırın:
+
+```sql
+SOURCE 01_schema.sql;
+SOURCE 02_triggers.sql;
+SOURCE 03_procedures.sql;
+SOURCE 04_views.sql;
+SOURCE 05_indexes.sql;
+SOURCE 06_seed_data.sql;
+```
+
+(Alternatif olarak `database/` klasöründe `mysql -u root -p --default-character-set=utf8mb4 < 00_hepsi.sql` çalıştırabilirsiniz.)
+
+### 2. Backend ve Frontend'i Çalıştırma
+
+Ortam değişkenleriyle MySQL bağlantı bilgilerini verebilirsiniz (varsayılan: `root` / `root`):
+
+```powershell
+$env:DB_USER="root"
+$env:DB_PASS="SIFRENIZ"
+cd backend
+mvn spring-boot:run
+```
+
+> Uygulama ilk açıldığında `DataInitializer` sınıfı BCrypt ile şifrelenmiş demo kullanıcıları otomatik oluşturur.
+
+### 3. Erişim Adresleri
+
+- **Web Arayüzü:** http://localhost:8080
+- **Swagger UI:** http://localhost:8080/swagger-ui.html
+
+### Demo Kullanıcıları
+
+| Rol | Kullanıcı Adı | Şifre |
+|---|---|---|
+| Yönetici | `admin` | `admin123` |
+| Resepsiyon | `resepsiyon` | `resepsiyon123` |
+| Misafir | `misafir` | `misafir123` |
+
+## İndeks Performans Testi
+
+`database/07_index_performance.sql` betiği ana tabloları etkilemeden 200.000 satırlık `rezervasyon_perf` ve 100.000 satırlık `misafir_perf` tablolarını oluşturarak `EXPLAIN ANALYZE` ile indeks öncesi/sonrası farkı gösterir.
+
+## Sonraki Adımlar (Planlanan)
+
+- [ ] ER diyagramı (3NF açıklaması ile)
+- [ ] İndeks performans raporu (ekran görüntüleri ve tablolar)
+- [ ] Postman koleksiyonu
+- [ ] E-posta bildirimi (bonus)
+- [ ] Tanıtım videosu senaryosu (çakışma engeli, ROLLBACK, trigger logları)
