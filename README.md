@@ -16,8 +16,10 @@ otel-rezervasyon-sistemi/
 │   ├── 06_seed_data.sql          # Örnek veri (24 oda, 50 misafir, 200+ rezervasyon)
 │   └── 07_index_performance.sql  # İndeksli vs indekssiz performans ölçüm betiği
 ├── backend/                      # Spring Boot REST API + statik frontend
-└── docs/                         # ER diyagramı, proje raporu ve Postman koleksiyonu
+└── docs/                         # ER diyagramı, proje raporu (PDF/Word/MD) ve Postman koleksiyonu
     ├── er_diyagrami.svg
+    ├── proje_raporu.pdf
+    ├── proje_raporu.docx
     ├── proje_raporu.md
     └── postman_collection.json
 ```
@@ -103,7 +105,9 @@ spring:
 
 ## Teslim Belgeleri
 
-- **Proje Raporu:** [docs/proje_raporu.md](docs/proje_raporu.md) *(normalizasyon, veritabanı nesneleri, gerçek `EXPLAIN ANALYZE` sonuçları ve test senaryoları)*
+- **Proje Raporu (PDF):** [docs/proje_raporu.pdf](docs/proje_raporu.pdf) *(teslime hazır, vektörel ER diyagramı gömülü)*
+- **Proje Raporu (Word):** [docs/proje_raporu.docx](docs/proje_raporu.docx) *(düzenlenebilir, ER diyagramı gömülü)*
+- **Proje Raporu (Markdown):** [docs/proje_raporu.md](docs/proje_raporu.md) *(kaynak dosya)*
 - **ER Diyagramı:** [docs/er_diyagrami.svg](docs/er_diyagrami.svg)
 - **Postman Koleksiyonu:** [docs/postman_collection.json](docs/postman_collection.json)
 
