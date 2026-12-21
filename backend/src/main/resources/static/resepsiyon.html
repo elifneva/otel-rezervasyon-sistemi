@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resepsiyon Paneli - Otel Sistemi</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="/css/style.css" rel="stylesheet">
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container">
+        <span class="navbar-brand">Otel Sistemi | Resepsiyon Paneli</span>
+        <div class="d-flex align-items-center gap-3">
+            <a href="/yonetici.html" class="btn btn-outline-warning btn-sm d-none" id="linkYonetici">Yönetici Paneli</a>
+            <span class="text-white small" id="navUser"></span>
+            <button class="btn btn-outline-light btn-sm" id="btnLogout">Çıkış</button>
+        </div>
+    </div>
+</nav>
+
+<div id="alertBox"></div>
+
+<div class="container my-4">
+    <ul class="nav nav-tabs mb-3" role="tablist">
+        <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tabBugun" id="btnBugun">Bugünkü Giriş/Çıkış</button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabAktif" id="btnAktif">Aktif Konaklamalar</button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabOdalar" id="btnOdalar">Oda Durumları</button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabBekleyen" id="btnBekleyen">Bekleyen Rezervasyonlar</button></li>
+    </ul>
+
+    <div class="tab-content">
+        <!-- Bugün Giriş/Çıkış -->
+        <div class="tab-pane fade show active" id="tabBugun">
+            <div class="card p-3">
+                <h6>Bugün Giriş ve Çıkış Yapacak Misafirler (<code>vw_bugun_giris_cikis</code>)</h6>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                        <tr>
+                            <th>Tür</th>
+                            <th>Oda</th>
+                            <th>Misafir</th>
+                            <th>Telefon</th>
+                            <th>Giriş</th>
+                            <th>Çıkış</th>
+                            <th>Kişi</th>
+                            <th></th>
+                        </tr>
+                        </thead>
+                        <tbody id="bugunBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Aktif Konaklamalar -->
+        <div class="tab-pane fade" id="tabAktif">
+            <div class="card p-3">
+                <h6>Aktif Konaklamalar</h6>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Oda</th>
+                            <th>Misafir</th>
+                            <th>Giriş</th>
+                            <th>Plan. Çıkış</th>
+                            <th>Personel</th>
+                            <th class="text-end">İşlemler</th>
+                        </tr>
+                        </thead>
+                        <tbody id="aktifBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Oda Durumları -->
+        <div class="tab-pane fade" id="tabOdalar">
+            <div class="card p-3">
+                <h6>Oda Durumları ve Son Temizlik (<code>vw_oda_durumu</code>)</h6>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                        <tr>
+                            <th>Oda No</th>
+                            <th>Kat</th>
+                            <th>Tip</th>
+                            <th>Durum</th>
+                            <th>Aktif Misafir</th>
+                            <th>Son Temizlik</th>
+                            <th></th>
+                        </tr>
+                        </thead>
+                        <tbody id="odalarBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bekleyen Rezervasyonlar -->
+        <div class="tab-pane fade" id="tabBekleyen">
+            <div class="card p-3">
+                <h6>Bekleyen Rezervasyonlar</h6>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Oda</th>
+                            <th>Misafir</th>
+                            <th>Giriş</th>
+                            <th>Çıkış</th>
+                            <th>Tutar</th>
+                            <th>Durum</th>
+                            <th></th>
+                        </tr>
+                        </thead>
+                        <tbody id="bekleyenBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Ek Hizmet Ekle Modal -->
+<div class="modal fade" id="hizmetModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Ek Hizmet Ekle</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="hizmetForm">
+                <div class="modal-body">
+                    <input type="hidden" id="hizmetKonId">
+                    <div class="mb-3">
+                        <label class="form-label">Hizmet</label>
+                        <select class="form-select" id="hizmetSelect" required></select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Adet</label>
+                        <input type="number" class="form-control" id="hizmetAdet" value="1" min="1" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Vazgeç</button>
+                    <button type="submit" class="btn btn-primary">Ekle</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Check-Out Modal -->
+<div class="modal fade" id="checkoutModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Check-Out ve Ödeme</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="checkoutForm">
+                <div class="modal-body">
+                    <input type="hidden" id="coKonId">
+                    <div class="alert alert-light border" id="coDetay"></div>
+                    <div class="mb-3">
+                        <label class="form-label">Ödeme Türü</label>
+                        <select class="form-select" id="coTur" required>
+                            <option value="kart">Kart</option>
+                            <option value="nakit">Nakit</option>
+                        </select>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label">Alınan Tutar (TL)</label>
+                        <input type="number" step="0.01" min="0.01" class="form-control" id="coTutar" required>
+                        <div class="form-text">Eksik tutar girerseniz veritabanı transaction'ı ROLLBACK olur.</div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Vazgeç</button>
+                    <button type="submit" class="btn btn-danger">Ödemeyi Al ve Check-Out Yap</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/js/api.js"></script>
+<script>
+    let hizmetModal, checkoutModal;
+    if (API.requireRole(['RESEPSIYON', 'YONETICI'])) {
+        setupNavbarUser();
+        if (API.getRol() === 'YONETICI') {
+            document.getElementById('linkYonetici').classList.remove('d-none');
+        }
+        hizmetModal = new bootstrap.Modal(document.getElementById('hizmetModal'));
+        checkoutModal = new bootstrap.Modal(document.getElementById('checkoutModal'));
+        loadBugun();
+        loadAktif();
+        loadOdalar();
+        loadBekleyen();
+        loadEkHizmetler();
+    }
+
+    async function loadEkHizmetler() {
+        try {
+            const list = await API.get('/api/ek-hizmetler');
+            document.getElementById('hizmetSelect').innerHTML = list
+                .map(h => `<option value="${h.id}">${esc(h.ad)} - ${paraFormat(h.birimFiyat)}</option>`)
+                .join('');
+        } catch (err) {
+            showAlert(err.message);
+        }
+    }
+
+    async function loadBugun() {
+        try {
+            const list = await API.get('/api/resepsiyon/bugun');
+            const tbody = document.getElementById('bugunBody');
+            if (!list.length) {
+                tbody.innerHTML = '<tr><td colspan="8" class="text-center text-muted">Bugün için giriş/çıkış kaydı yok.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = list.map(r => `
+                <tr>
+                    <td>${durumBadge(r.hareketTuru)}</td>
+                    <td><strong>${esc(r.odaNo)}</strong></td>
+                    <td>${esc(r.misafirAdSoyad)}</td>
+                    <td>${esc(r.telefon)}</td>
+                    <td>${esc(r.girisTarihi)}</td>
+                    <td>${esc(r.cikisTarihi)}</td>
+                    <td>${r.kisiSayisi}</td>
+                    <td class="text-end">
+                        ${r.hareketTuru === 'GIRIS'
+                            ? `<button class="btn btn-sm btn-success" onclick="checkIn(${r.rezervasyonId})">Check-In</button>`
+                            : `<button class="btn btn-sm btn-danger" onclick="openCheckout(${r.konaklamaId})">Check-Out</button>`}
+                    </td>
+                </tr>
+            `).join('');
+        } catch (err) {
+            showAlert(err.message);
+        }
+    }
+
+    async function checkIn(rezervasyonId) {
+        try {
+            const res = await API.post(`/api/resepsiyon/checkin/${rezervasyonId}`);
+            showAlert(res.mesaj, 'success');
+            loadBugun();
+            loadAktif();
+            loadOdalar();
+        } catch (err) {
+            showAlert(err.message);
+        }
+    }
+
+    async function loadAktif() {
+        try {
+            const list = await API.get('/api/resepsiyon/konaklamalar/aktif');
+            const tbody = document.getElementById('aktifBody');
+            if (!list.length) {
+                tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted">Aktif konaklama bulunmuyor.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = list.map(k => `
+                <tr>
+                    <td>${k.id}</td>
+                    <td><strong>${esc(k.odaNo)}</strong> <small class="text-muted">(${esc(k.odaTipi)})</small></td>
+                    <td>${esc(k.misafirAdSoyad)}</td>
+                    <td>${tarihSaatFormat(k.gercekGiris)}</td>
+                    <td>${esc(k.cikisTarihi)}</td>
+                    <td>${esc(k.personelAdSoyad)}</td>
+                    <td class="text-end">
+                        <button class="btn btn-sm btn-outline-primary" onclick="openHizmet(${k.id})">+ Hizmet</button>
+                        <button class="btn btn-sm btn-outline-secondary" onclick="showTutar(${k.id})">Tutar</button>
+                        <button class="btn btn-sm btn-danger" onclick="openCheckout(${k.id})">Check-Out</button>
+                    </td>
+                </tr>
+            `).join('');
+        } catch (err) {
+            showAlert(err.message);
+        }
+    }
+
+    function openHizmet(konId) {
+        document.getElementById('hizmetKonId').value = konId;
+        document.getElementById('hizmetAdet').value = 1;
+        hizmetModal.show();
+    }
+
+    document.getElementById('hizmetForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const konId = document.getElementById('hizmetKonId').value;
+        try {
+            const res = await API.post(`/api/resepsiyon/konaklamalar/${konId}/hizmetler`, {
+                ekHizmetId: Number(document.getElementById('hizmetSelect').value),
+                adet: Number(document.getElementById('hizmetAdet').value)
+            });
+            hizmetModal.hide();
+            showAlert(res.mesaj, 'success');
+        } catch (err) {
+            showAlert(err.message);
+        }
+    });
+
+    async function showTutar(konId) {
+        try {
+            const t = await API.get(`/api/resepsiyon/konaklamalar/${konId}/tutar`);
+            showAlert(
+                `Konaklama #${t.konaklamaId}: Oda ${paraFormat(t.odaTutari)} (${t.geceSayisi} gece) + Hizmet ${paraFormat(t.hizmetTutari)} = Toplam ${paraFormat(t.genelToplam)} (Kalan: ${paraFormat(t.kalan)})`,
+                'info'
+            );
+        } catch (err) {
+            showAlert(err.message);
+        }
+    }
+
+    async function openCheckout(konId) {
+        try {
+            const t = await API.get(`/api/resepsiyon/konaklamalar/${konId}/tutar`);
+            document.getElementById('coKonId').value = konId;
+            document.getElementById('coDetay').innerHTML = `
+                <div><strong>Gece Sayısı:</strong> ${t.geceSayisi}</div>
+                <div><strong>Oda Tutarı:</strong> ${paraFormat(t.odaTutari)}</div>
+                <div><strong>Ek Hizmetler:</strong> ${paraFormat(t.hizmetTutari)}</div>
+                <div><strong>Genel Toplam:</strong> ${paraFormat(t.genelToplam)}</div>
+                <div><strong>Ödenen:</strong> ${paraFormat(t.odenen)}</div>
+                <div class="mt-1 fs-6"><strong>Kalan Tutar: ${paraFormat(t.kalan)}</strong></div>
+            `;
+            document.getElementById('coTutar').value = Number(t.kalan).toFixed(2);
+            checkoutModal.show();
+        } catch (err) {
+            showAlert(err.message);
+        }
+    }
+
+    document.getElementById('checkoutForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const konId = document.getElementById('coKonId').value;
+        try {
+            const res = await API.post(`/api/resepsiyon/konaklamalar/${konId}/checkout`, {
+                odemeTuru: document.getElementById('coTur').value,
+                tutar: Number(document.getElementById('coTutar').value)
+            });
+            checkoutModal.hide();
+            showAlert(res.mesaj, 'success');
+            loadBugun();
+            loadAktif();
+            loadOdalar();
+        } catch (err) {
+            showAlert(err.message, 'danger');
+        }
+    });
+
+    async function loadOdalar() {
+        try {
+            const list = await API.get('/api/resepsiyon/odalar/durum');
+            document.getElementById('odalarBody').innerHTML = list.map(o => `
+                <tr>
+                    <td><strong>${esc(o.odaNo)}</strong></td>
+                    <td>${o.kat}</td>
+                    <td>${esc(o.odaTipi)}</td>
+                    <td>${durumBadge(o.durum)}</td>
+                    <td>${o.aktifMisafir ? esc(o.aktifMisafir) : '-'}</td>
+                    <td>${tarihSaatFormat(o.sonTemizlikTarihi)}</td>
+                    <td class="text-end">
+                        ${o.durum === 'temizlikte'
+                            ? `<button class="btn btn-sm btn-success" onclick="temizlendi(${o.odaId})">Temizlendi</button>`
+                            : ''}
+                    </td>
+                </tr>
+            `).join('');
+        } catch (err) {
+            showAlert(err.message);
+        }
+    }
+
+    async function temizlendi(odaId) {
+        try {
+            const res = await API.post(`/api/resepsiyon/temizlik/${odaId}`);
+            showAlert(res.mesaj, 'success');
+            loadOdalar();
+        } catch (err) {
+            showAlert(err.message);
+        }
+    }
+
+    async function loadBekleyen() {
+        try {
+            const list = await API.get('/api/resepsiyon/rezervasyonlar?durum=beklemede');
+            const tbody = document.getElementById('bekleyenBody');
+            if (!list.length) {
+                tbody.innerHTML = '<tr><td colspan="8" class="text-center text-muted">Bekleyen rezervasyon yok.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = list.map(r => `
+                <tr>
+                    <td>${r.id}</td>
+                    <td><strong>${esc(r.odaNo)}</strong></td>
+                    <td>${esc(r.misafirAdSoyad)}</td>
+                    <td>${esc(r.girisTarihi)}</td>
+                    <td>${esc(r.cikisTarihi)}</td>
+                    <td>${paraFormat(r.toplamFiyat)}</td>
+                    <td>${durumBadge(r.durum)}</td>
+                    <td class="text-end">
+                        <button class="btn btn-sm btn-primary" onclick="onayla(${r.id})">Onayla</button>
+                    </td>
+                </tr>
+            `).join('');
+        } catch (err) {
+            showAlert(err.message);
+        }
+    }
+
+    async function onayla(id) {
+        try {
+            await API.put(`/api/resepsiyon/rezervasyonlar/${id}/onayla`);
+            showAlert('Rezervasyon onaylandı.', 'success');
+            loadBekleyen();
+            loadBugun();
+        } catch (err) {
+            showAlert(err.message);
+        }
+    }
+
+    document.getElementById('btnBugun').addEventListener('shown.bs.tab', loadBugun);
+    document.getElementById('btnAktif').addEventListener('shown.bs.tab', loadAktif);
+    document.getElementById('btnOdalar').addEventListener('shown.bs.tab', loadOdalar);
+    document.getElementById('btnBekleyen').addEventListener('shown.bs.tab', loadBekleyen);
+</script>
+</body>
+</html>

@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yönetici Paneli - Otel Sistemi</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="/css/style.css" rel="stylesheet">
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container">
+        <span class="navbar-brand">Otel Sistemi | Yönetici Paneli</span>
+        <div class="d-flex align-items-center gap-3">
+            <a href="/resepsiyon.html" class="btn btn-outline-info btn-sm">Resepsiyon Paneli</a>
+            <span class="text-white small" id="navUser"></span>
+            <button class="btn btn-outline-light btn-sm" id="btnLogout">Çıkış</button>
+        </div>
+    </div>
+</nav>
+
+<div id="alertBox"></div>
+
+<div class="container my-4">
+    <ul class="nav nav-tabs mb-3 flex-wrap" role="tablist">
+        <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tabRapor" id="btnRapor">Aylık Rapor</button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabCrud" onclick="switchCrud('odaTipleri')">Oda Tipleri</button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabCrud" onclick="switchCrud('odalar')">Odalar</button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabCrud" onclick="switchCrud('sezon')">Sezon Fiyatları</button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabCrud" onclick="switchCrud('hizmetler')">Ek Hizmetler</button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabCrud" onclick="switchCrud('personel')">Personel</button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabLog" id="btnLog">İşlem Logları</button></li>
+    </ul>
+
+    <div class="tab-content">
+        <!-- Aylık Rapor -->
+        <div class="tab-pane fade show active" id="tabRapor">
+            <div class="card p-3 mb-3">
+                <form id="raporForm" class="row g-2 align-items-end">
+                    <div class="col-md-3">
+                        <label class="form-label">Yıl</label>
+                        <input type="number" class="form-control" id="raporYil" required>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Ay</label>
+                        <select class="form-select" id="raporAy">
+                            <option value="1">Ocak</option><option value="2">Şubat</option>
+                            <option value="3">Mart</option><option value="4">Nisan</option>
+                            <option value="5">Mayıs</option><option value="6">Haziran</option>
+                            <option value="7">Temmuz</option><option value="8">Ağustos</option>
+                            <option value="9">Eylül</option><option value="10">Ekim</option>
+                            <option value="11">Kasım</option><option value="12">Aralık</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-primary w-100">Raporu Getir</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="card p-3 mb-3">
+                <h6>Aylık Doluluk ve Gelir Tablosu (<code>sp_aylik_rapor</code>)</h6>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                        <tr>
+                            <th>Oda Tipi</th>
+                            <th>Toplam Oda</th>
+                            <th>Satılan Gece</th>
+                            <th>Kapasite Gece</th>
+                            <th>Doluluk (%)</th>
+                            <th>Gelir</th>
+                        </tr>
+                        </thead>
+                        <tbody id="raporBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <div class="card p-3">
+                        <h6>Doluluk Oranı (%)</h6>
+                        <canvas id="dolulukChart" height="200"></canvas>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card p-3">
+                        <h6>Gelir Dağılımı (TL)</h6>
+                        <canvas id="gelirChart" height="200"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Ortak CRUD Sekmesi -->
+        <div class="tab-pane fade" id="tabCrud">
+            <div class="card p-3">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="mb-0" id="crudTitle"></h6>
+                    <button class="btn btn-sm btn-success" onclick="openCrudModal()">+ Yeni Ekle</button>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead id="crudHead"></thead>
+                        <tbody id="crudBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- İşlem Logları -->
+        <div class="tab-pane fade" id="tabLog">
+            <div class="card p-3">
+                <h6>Tetikleyici İşlem Logları (<code>islem_log</code>)</h6>
+                <div class="table-responsive">
+                    <table class="table table-sm table-striped align-middle mb-0">
+                        <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Zaman</th>
+                            <th>Tablo</th>
+                            <th>İşlem</th>
+                            <th>Kayıt ID</th>
+                            <th>Detay</th>
+                        </tr>
+                        </thead>
+                        <tbody id="logBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Ortak CRUD Modal -->
+<div class="modal fade" id="crudModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="crudModalTitle">Kayıt</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="crudForm">
+                <div class="modal-body" id="crudFormFields"></div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Vazgeç</button>
+                    <button type="submit" class="btn btn-primary">Kaydet</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="/js/api.js"></script>
+<script>
+    let crudModal, dolulukChart, gelirChart;
+    let activeKey = null, editingId = null, currentRows = [], odaTipleriCache = [];
+
+    const CRUD_DEFS = {
+        odaTipleri: {
+            title: 'Oda Tipleri',
+            url: '/api/admin/oda-tipleri',
+            columns: [
+                { key: 'id', label: 'ID' },
+                { key: 'ad', label: 'Ad' },
+                { key: 'kapasite', label: 'Kapasite' },
+                { key: 'temelFiyat', label: 'Temel Fiyat', fmt: paraFormat },
+                { key: 'aciklama', label: 'Açıklama' }
+            ],
+            fields: [
+                { key: 'ad', label: 'Ad', type: 'text', required: true },
+                { key: 'kapasite', label: 'Kapasite', type: 'number', required: true },
+                { key: 'temelFiyat', label: 'Temel Fiyat (TL)', type: 'number', step: '0.01', required: true },
+                { key: 'aciklama', label: 'Açıklama', type: 'text' }
+            ]
+        },
+        odalar: {
+            title: 'Odalar',
+            url: '/api/admin/odalar',
+            columns: [
+                { key: 'id', label: 'ID' },
+                { key: 'odaNo', label: 'Oda No' },
+                { key: 'kat', label: 'Kat' },
+                { key: 'odaTipiAd', label: 'Oda Tipi' },
+                { key: 'kapasite', label: 'Kapasite' },
+                { key: 'durum', label: 'Durum', fmt: durumBadge, raw: true }
+            ],
+            fields: [
+                { key: 'odaNo', label: 'Oda No', type: 'text', required: true },
+                { key: 'kat', label: 'Kat', type: 'number', required: true },
+                { key: 'odaTipiId', label: 'Oda Tipi', type: 'odaTipi', required: true },
+                { key: 'durum', label: 'Durum', type: 'select', options: ['bos', 'dolu', 'temizlikte', 'bakimda'], required: true }
+            ]
+        },
+        sezon: {
+            title: 'Sezon Fiyatları',
+            url: '/api/admin/sezon-fiyatlari',
+            columns: [
+                { key: 'id', label: 'ID' },
+                { key: 'odaTipiAd', label: 'Oda Tipi' },
+                { key: 'baslangicTarihi', label: 'Başlangıç' },
+                { key: 'bitisTarihi', label: 'Bitiş' },
+                { key: 'gecelikFiyat', label: 'Gecelik Fiyat', fmt: paraFormat }
+            ],
+            fields: [
+                { key: 'odaTipiId', label: 'Oda Tipi', type: 'odaTipi', required: true },
+                { key: 'baslangicTarihi', label: 'Başlangıç Tarihi', type: 'date', required: true },
+                { key: 'bitisTarihi', label: 'Bitiş Tarihi', type: 'date', required: true },
+                { key: 'gecelikFiyat', label: 'Gecelik Fiyat (TL)', type: 'number', step: '0.01', required: true }
+            ]
+        },
+        hizmetler: {
+            title: 'Ek Hizmetler',
+            url: '/api/admin/ek-hizmetler',
+            columns: [
+                { key: 'id', label: 'ID' },
+                { key: 'ad', label: 'Hizmet Adı' },
+                { key: 'birimFiyat', label: 'Birim Fiyat', fmt: paraFormat }
+            ],
+            fields: [
+                { key: 'ad', label: 'Hizmet Adı', type: 'text', required: true },
+                { key: 'birimFiyat', label: 'Birim Fiyat (TL)', type: 'number', step: '0.01', required: true }
+            ]
+        },
+        personel: {
+            title: 'Personel',
+            url: '/api/admin/personel',
+            columns: [
+                { key: 'id', label: 'ID' },
+                { key: 'ad', label: 'Ad' },
+                { key: 'soyad', label: 'Soyad' },
+                { key: 'gorev', label: 'Görev' },
+                { key: 'iseGirisTarihi', label: 'İşe Giriş Tarihi' }
+            ],
+            fields: [
+                { key: 'ad', label: 'Ad', type: 'text', required: true },
+                { key: 'soyad', label: 'Soyad', type: 'text', required: true },
+                { key: 'gorev', label: 'Görev', type: 'select', options: ['resepsiyon', 'kat_gorevlisi', 'yonetici'], required: true },
+                { key: 'iseGirisTarihi', label: 'İşe Giriş Tarihi', type: 'date', required: true }
+            ]
+        }
+    };
+
+    if (API.requireRole(['YONETICI'])) {
+        setupNavbarUser();
+        crudModal = new bootstrap.Modal(document.getElementById('crudModal'));
+        const now = new Date();
+        document.getElementById('raporYil').value = now.getFullYear();
+        document.getElementById('raporAy').value = now.getMonth() + 1;
+        loadRapor();
+        loadOdaTipleriCache();
+    }
+
+    async function loadOdaTipleriCache() {
+        try {
+            odaTipleriCache = await API.get('/api/admin/oda-tipleri');
+        } catch {}
+    }
+
+    document.getElementById('raporForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        loadRapor();
+    });
+
+    async function loadRapor() {
+        const yil = document.getElementById('raporYil').value;
+        const ay = document.getElementById('raporAy').value;
+        try {
+            const rows = await API.get(`/api/admin/rapor/aylik?yil=${yil}&ay=${ay}`);
+            document.getElementById('raporBody').innerHTML = rows.map(r => `
+                <tr class="${r.odaTipi === 'GENEL TOPLAM' ? 'table-secondary fw-bold' : ''}">
+                    <td>${esc(r.odaTipi)}</td>
+                    <td>${r.toplamOda}</td>
+                    <td>${r.satilanGece}</td>
+                    <td>${r.kapasiteGece}</td>
+                    <td>%${Number(r.dolulukOrani).toFixed(2)}</td>
+                    <td>${paraFormat(r.gelir)}</td>
+                </tr>
+            `).join('');
+
+            const chartRows = rows.filter(r => r.odaTipi !== 'GENEL TOPLAM');
+            const labels = chartRows.map(r => r.odaTipi);
+            const dolulukData = chartRows.map(r => Number(r.dolulukOrani));
+            const gelirData = chartRows.map(r => Number(r.gelir));
+
+            if (dolulukChart) dolulukChart.destroy();
+            dolulukChart = new Chart(document.getElementById('dolulukChart'), {
+                type: 'bar',
+                data: {
+                    labels,
+                    datasets: [{ label: 'Doluluk (%)', data: dolulukData, backgroundColor: '#0d6efd' }]
+                },
+                options: { scales: { y: { beginAtZero: true, max: 100 } } }
+            });
+
+            if (gelirChart) gelirChart.destroy();
+            gelirChart = new Chart(document.getElementById('gelirChart'), {
+                type: 'bar',
+                data: {
+                    labels,
+                    datasets: [{ label: 'Gelir (TL)', data: gelirData, backgroundColor: '#198754' }]
+                },
+                options: { scales: { y: { beginAtZero: true } } }
+            });
+        } catch (err) {
+            showAlert(err.message);
+        }
+    }
+
+    async function switchCrud(key) {
+        activeKey = key;
+        const def = CRUD_DEFS[key];
+        document.getElementById('crudTitle').textContent = def.title;
+        document.getElementById('crudHead').innerHTML =
+            '<tr>' + def.columns.map(c => `<th>${esc(c.label)}</th>`).join('') + '<th></th></tr>';
+        await loadCrudRows();
+    }
+
+    async function loadCrudRows() {
+        const def = CRUD_DEFS[activeKey];
+        try {
+            currentRows = await API.get(def.url);
+            if (activeKey === 'odaTipleri') odaTipleriCache = currentRows;
+            document.getElementById('crudBody').innerHTML = currentRows.map(row => `
+                <tr>
+                    ${def.columns.map(c => {
+                        const v = row[c.key];
+                        const content = c.fmt ? c.fmt(v) : esc(v);
+                        return `<td>${c.raw ? content : content}</td>`;
+                    }).join('')}
+                    <td class="text-end">
+                        <button class="btn btn-sm btn-outline-primary" onclick="openCrudModal(${row.id})">Düzenle</button>
+                        <button class="btn btn-sm btn-outline-danger" onclick="deleteCrud(${row.id})">Sil</button>
+                    </td>
+                </tr>
+            `).join('');
+        } catch (err) {
+            showAlert(err.message);
+        }
+    }
+
+    async function openCrudModal(id = null) {
+        editingId = id;
+        const def = CRUD_DEFS[activeKey];
+        if (!odaTipleriCache.length) await loadOdaTipleriCache();
+        const existing = id ? currentRows.find(r => r.id === id) : {};
+        document.getElementById('crudModalTitle').textContent = (id ? 'Düzenle: ' : 'Yeni: ') + def.title;
+
+        document.getElementById('crudFormFields').innerHTML = def.fields.map(f => {
+            const val = existing && existing[f.key] !== undefined && existing[f.key] !== null ? existing[f.key] : '';
+            const req = f.required ? 'required' : '';
+            if (f.type === 'select') {
+                return `<div class="mb-3"><label class="form-label">${esc(f.label)}</label>
+                    <select class="form-select" id="cf_${f.key}" ${req}>
+                        ${f.options.map(opt => `<option value="${opt}" ${String(val) === opt ? 'selected' : ''}>${opt}</option>`).join('')}
+                    </select></div>`;
+            }
+            if (f.type === 'odaTipi') {
+                return `<div class="mb-3"><label class="form-label">${esc(f.label)}</label>
+                    <select class="form-select" id="cf_${f.key}" ${req}>
+                        ${odaTipleriCache.map(t => `<option value="${t.id}" ${Number(val) === t.id ? 'selected' : ''}>${esc(t.ad)}</option>`).join('')}
+                    </select></div>`;
+            }
+            return `<div class="mb-3"><label class="form-label">${esc(f.label)}</label>
+                <input type="${f.type}" ${f.step ? `step="${f.step}"` : ''} class="form-control" id="cf_${f.key}" value="${esc(val)}" ${req}></div>`;
+        }).join('');
+        crudModal.show();
+    }
+
+    document.getElementById('crudForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const def = CRUD_DEFS[activeKey];
+        const body = {};
+        def.fields.forEach(f => {
+            let v = document.getElementById(`cf_${f.key}`).value;
+            if (f.type === 'number' || f.type === 'odaTipi') v = v === '' ? null : Number(v);
+            body[f.key] = v;
+        });
+        try {
+            if (editingId) {
+                await API.put(`${def.url}/${editingId}`, body);
+                showAlert('Kayıt güncellendi.', 'success');
+            } else {
+                await API.post(def.url, body);
+                showAlert('Kayıt eklendi.', 'success');
+            }
+            crudModal.hide();
+            await loadCrudRows();
+        } catch (err) {
+            showAlert(err.message);
+        }
+    });
+
+    async function deleteCrud(id) {
+        if (!confirm('Bu kaydı silmek istediğinize emin misiniz?')) return;
+        const def = CRUD_DEFS[activeKey];
+        try {
+            await API.del(`${def.url}/${id}`);
+            showAlert('Kayıt silindi.', 'success');
+            await loadCrudRows();
+        } catch (err) {
+            showAlert(err.message);
+        }
+    }
+
+    async function loadLogs() {
+        try {
+            const list = await API.get('/api/admin/loglar?limit=100');
+            document.getElementById('logBody').innerHTML = list.map(l => `
+                <tr>
+                    <td>${l.id}</td>
+                    <td>${tarihSaatFormat(l.islemZamani)}</td>
+                    <td><code>${esc(l.tabloAdi)}</code></td>
+                    <td><span class="badge bg-secondary">${esc(l.islemTuru)}</span></td>
+                    <td>${l.kayitId ?? '-'}</td>
+                    <td class="small">${esc(l.detay)}</td>
+                </tr>
+            `).join('');
+        } catch (err) {
+            showAlert(err.message);
+        }
+    }
+
+    document.getElementById('btnLog').addEventListener('shown.bs.tab', loadLogs);
+</script>
+</body>
+</html>
