@@ -48,7 +48,7 @@ const API = {
         if (resp.status === 401 && !url.includes('/api/auth/login')) {
             this.clearAuth();
             window.location.href = '/index.html';
-            throw new Error('Oturum sureniz doldu, lutfen tekrar giris yapin.');
+            throw new Error('Oturum süreniz doldu, lütfen tekrar giriş yapın.');
         }
         if (resp.status === 204) {
             return null;
@@ -61,7 +61,7 @@ const API = {
             data = { hata: text };
         }
         if (!resp.ok) {
-            const msg = (data && data.hata) ? data.hata : ('Islem basarisiz (HTTP ' + resp.status + ')');
+            const msg = (data && data.hata) ? data.hata : ('İşlem başarısız (HTTP ' + resp.status + ')');
             throw new Error(msg);
         }
         return data;
@@ -87,12 +87,21 @@ function showAlert(message, type = 'danger') {
         box.id = 'alertBox';
         document.body.appendChild(box);
     }
+    const icons = {
+        success: 'bi-check-circle-fill',
+        danger: 'bi-exclamation-triangle-fill',
+        warning: 'bi-exclamation-circle-fill',
+        info: 'bi-info-circle-fill'
+    };
+    const icon = icons[type] || icons.info;
     const el = document.createElement('div');
-    el.className = `alert alert-${type} alert-dismissible fade show shadow-sm`;
+    el.className = `alert alert-${type} alert-dismissible fade show hotel-toast`;
     el.role = 'alert';
-    el.innerHTML = `${esc(message)}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>`;
+    el.innerHTML = `<i class="bi ${icon} mt-1"></i><div class="flex-grow-1">${esc(message)}</div><button type="button" class="btn-close" data-bs-dismiss="alert"></button>`;
     box.appendChild(el);
-    setTimeout(() => el.remove(), 5000);
+    setTimeout(() => {
+        if (el.parentNode) el.remove();
+    }, 5000);
 }
 
 function esc(str) {
@@ -110,32 +119,148 @@ function paraFormat(val) {
     return num.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' TL';
 }
 
+function bugunISO() {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+}
+
+function gunEkleISO(gun, bazISO = null) {
+    const d = bazISO ? new Date(bazISO + 'T00:00:00') : new Date();
+    d.setDate(d.getDate() + gun);
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+}
+
+function geceHesapla(giris, cikis) {
+    if (!giris || !cikis) return 0;
+    const d1 = new Date(giris + 'T00:00:00');
+    const d2 = new Date(cikis + 'T00:00:00');
+    const diff = Math.round((d2 - d1) / 86400000);
+    return diff > 0 ? diff : 0;
+}
+
+function tarihFormat(iso) {
+    if (!iso) return '-';
+    const parca = String(iso).substring(0, 10).split('-');
+    if (parca.length !== 3) return iso;
+    const aylar = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
+    const ayAdi = aylar[parseInt(parca[1], 10) - 1] || parca[1];
+    return `${parseInt(parca[2], 10)} ${ayAdi} ${parca[0]}`;
+}
+
 function tarihSaatFormat(val) {
     if (!val) return '-';
-    return String(val).replace('T', ' ').substring(0, 16);
+    const s = String(val).replace('T', ' ');
+    return `${tarihFormat(s.substring(0, 10))} ${s.substring(11, 16)}`;
+}
+
+function setupDatePair(girisId, cikisId, geceBadgeId, varsayilanGirisGun = 1, varsayilanGece = 3) {
+    const g = document.getElementById(girisId);
+    const c = document.getElementById(cikisId);
+    const badge = geceBadgeId ? document.getElementById(geceBadgeId) : null;
+    if (!g || !c) return;
+
+    const minBugun = bugunISO();
+    g.min = minBugun;
+    if (!g.value) g.value = gunEkleISO(varsayilanGirisGun);
+    c.min = gunEkleISO(1, g.value);
+    if (!c.value || c.value <= g.value) c.value = gunEkleISO(varsayilanGece, g.value);
+
+    function guncelleGece() {
+        const gece = geceHesapla(g.value, c.value);
+        if (badge) {
+            badge.innerHTML = `<i class="bi bi-moon-stars"></i> ${gece > 0 ? gece + ' Gece' : '-'}`;
+        }
+    }
+
+    g.addEventListener('change', () => {
+        if (g.value) {
+            const minCikis = gunEkleISO(1, g.value);
+            c.min = minCikis;
+            if (!c.value || c.value <= g.value) {
+                c.value = minCikis;
+            }
+        }
+        guncelleGece();
+    });
+
+    c.addEventListener('change', guncelleGece);
+    guncelleGece();
+}
+
+function tipLabel(tip) {
+    if (!tip) return '-';
+    const s = String(tip);
+    return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+function gorevLabel(gorev) {
+    const map = {
+        resepsiyon: 'Resepsiyon',
+        kat_gorevlisi: 'Kat Görevlisi',
+        yonetici: 'Yönetici'
+    };
+    return map[gorev] || gorev || '-';
+}
+
+function rolLabel(rol) {
+    const map = {
+        YONETICI: 'Yönetici',
+        RESEPSIYON: 'Resepsiyon',
+        MISAFIR: 'Misafir'
+    };
+    return map[rol] || rol || '';
+}
+
+function durumLabel(durum) {
+    const map = {
+        bos: 'Müsait',
+        dolu: 'Dolu',
+        temizlikte: 'Temizlikte',
+        bakimda: 'Bakımda',
+        beklemede: 'Onay Bekliyor',
+        onayli: 'Onaylandı',
+        iptal: 'İptal',
+        tamamlandi: 'Tamamlandı',
+        GIRIS: 'Bugün Giriş',
+        CIKIS: 'Bugün Çıkış'
+    };
+    return map[durum] || durum || '-';
 }
 
 function durumBadge(durum) {
     const map = {
-        bos: 'success',
-        onayli: 'primary',
-        beklemede: 'warning text-dark',
-        dolu: 'danger',
-        temizlikte: 'info text-dark',
-        bakimda: 'secondary',
-        iptal: 'dark',
-        tamamlandi: 'success',
-        GIRIS: 'primary',
-        CIKIS: 'warning text-dark'
+        bos: { cls: 'bg-success-subtle text-success border border-success-subtle', icon: 'bi-check-circle' },
+        onayli: { cls: 'bg-primary-subtle text-primary border border-primary-subtle', icon: 'bi-patch-check' },
+        beklemede: { cls: 'bg-warning-subtle text-warning-emphasis border border-warning-subtle', icon: 'bi-hourglass-split' },
+        dolu: { cls: 'bg-danger-subtle text-danger border border-danger-subtle', icon: 'bi-door-closed' },
+        temizlikte: { cls: 'bg-info-subtle text-info-emphasis border border-info-subtle', icon: 'bi-stars' },
+        bakimda: { cls: 'bg-secondary-subtle text-secondary border border-secondary-subtle', icon: 'bi-tools' },
+        iptal: { cls: 'bg-dark-subtle text-dark border border-dark-subtle', icon: 'bi-x-circle' },
+        tamamlandi: { cls: 'bg-success-subtle text-success border border-success-subtle', icon: 'bi-check2-all' },
+        GIRIS: { cls: 'bg-primary-subtle text-primary border border-primary-subtle', icon: 'bi-box-arrow-in-right' },
+        CIKIS: { cls: 'bg-warning-subtle text-warning-emphasis border border-warning-subtle', icon: 'bi-box-arrow-right' }
     };
-    const cls = map[durum] || 'secondary';
-    return `<span class="badge bg-${cls} badge-durum">${esc(durum)}</span>`;
+    const cfg = map[durum] || { cls: 'bg-secondary-subtle text-secondary', icon: 'bi-dot' };
+    return `<span class="badge ${cfg.cls} badge-durum"><i class="bi ${cfg.icon}"></i>${esc(durumLabel(durum))}</span>`;
+}
+
+function tierClass(tip) {
+    const t = String(tip || '').toLowerCase();
+    if (t.includes('suit')) return 'tier-suit';
+    if (t.includes('deluxe')) return 'tier-deluxe';
+    return 'tier-standart';
 }
 
 function setupNavbarUser() {
     const el = document.getElementById('navUser');
     if (el) {
-        el.textContent = `${API.getAdSoyad()} (${API.getRol()})`;
+        el.innerHTML = `<i class="bi bi-person-circle me-1"></i>${esc(API.getAdSoyad())} <span class="badge bg-warning text-dark ms-1">${esc(rolLabel(API.getRol()))}</span>`;
     }
     const btn = document.getElementById('btnLogout');
     if (btn) {

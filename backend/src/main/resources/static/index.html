@@ -3,102 +3,233 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Otel Rezervasyon Sistemi - Giriş</title>
+    <title>Grand Aura Hotel — Rezervasyon ve Yönetim Sistemi</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="/css/style.css" rel="stylesheet">
 </head>
 <body>
-<nav class="navbar navbar-dark bg-primary">
+
+<nav class="navbar navbar-expand-lg navbar-dark hotel-navbar sticky-top">
     <div class="container">
-        <span class="navbar-brand">Otel Rezervasyon ve Konaklama Yönetim Sistemi</span>
-        <a href="/swagger-ui.html" class="btn btn-outline-light btn-sm" target="_blank">Swagger API</a>
+        <a class="hotel-brand" href="/index.html">
+            <span class="hotel-brand-mark"><i class="bi bi-building"></i></span>
+            <span>
+                Grand Aura Hotel
+                <div class="hotel-stars">★ ★ ★ ★ ★</div>
+            </span>
+        </a>
+        <div class="d-flex align-items-center gap-2">
+            <a href="#odalarimiz" class="btn btn-link text-white text-decoration-none btn-sm d-none d-md-inline">Odalarımız</a>
+            <a href="#musaitlik" class="btn btn-link text-white text-decoration-none btn-sm d-none d-md-inline">Müsaitlik Ara</a>
+            <a href="/swagger-ui.html" class="btn btn-outline-light btn-sm" target="_blank">
+                <i class="bi bi-code-slash me-1"></i>Swagger API
+            </a>
+        </div>
     </div>
 </nav>
 
 <div id="alertBox"></div>
 
-<div class="container">
-    <div class="card hero-card p-4">
-        <h4 class="text-center mb-3">Hoş Geldiniz</h4>
+<!-- Hero + Oncelikli Giris Ekrani -->
+<section class="hero-section">
+    <div class="container">
+        <div class="row g-4 align-items-center">
+            <!-- Sol: Marka ve Hizli Tarih Arama -->
+            <div class="col-lg-7">
+                <span class="hero-eyebrow"><i class="bi bi-award"></i> Konfor &amp; Zarafetin Buluşma Noktası</span>
+                <h1 class="hero-title">Unutulmaz bir konaklama için yerinizi hemen ayırtın</h1>
+                <p class="text-white-50 mb-3" style="max-width:560px; font-size:1.02rem;">
+                    Sezonluk dinamik fiyatlandırma, anında müsaitlik sorgulama ve e-posta onaylı rezervasyon deneyimi tek platformda.
+                </p>
 
-        <ul class="nav nav-pills nav-fill mb-3" id="authTabs" role="tablist">
-            <li class="nav-item" role="presentation">
-                <button class="nav-link active" id="login-tab" data-bs-toggle="pill" data-bs-target="#loginPane" type="button">Giriş Yap</button>
-            </li>
-            <li class="nav-item" role="presentation">
-                <button class="nav-link" id="register-tab" data-bs-toggle="pill" data-bs-target="#registerPane" type="button">Misafir Kaydı</button>
-            </li>
-        </ul>
+                <div class="d-flex flex-wrap gap-2 mb-4">
+                    <span class="hero-feature"><i class="bi bi-cup-hot text-warning"></i> Spa &amp; Kahvaltı</span>
+                    <span class="hero-feature"><i class="bi bi-calendar-check text-warning"></i> Sezonluk Fiyatlandırma</span>
+                    <span class="hero-feature"><i class="bi bi-envelope-check text-warning"></i> Anında E-posta Onayı</span>
+                </div>
 
-        <div class="tab-content">
-            <div class="tab-pane fade show active" id="loginPane">
-                <form id="loginForm">
-                    <div class="mb-3">
-                        <label class="form-label">Kullanıcı Adı</label>
-                        <input type="text" class="form-control" id="loginUser" required>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label">Şifre</label>
-                        <input type="password" class="form-control" id="loginPass" required>
-                    </div>
-                    <button type="submit" class="btn btn-primary w-100">Giriş Yap</button>
-                </form>
-
-                <hr>
-                <div class="small text-muted">
-                    <strong>Demo Hesapları:</strong><br>
-                    Yönetici: <code>admin</code> / <code>admin123</code><br>
-                    Resepsiyon: <code>resepsiyon</code> / <code>resepsiyon123</code><br>
-                    Misafir: <code>misafir</code> / <code>misafir123</code>
+                <!-- Hizli Musaitlik Arama Cubugu -->
+                <div class="booking-bar" id="musaitlik">
+                    <form id="quickSearchForm" class="row g-2 align-items-end">
+                        <div class="col-sm-4">
+                            <label><i class="bi bi-calendar-event me-1"></i>Giriş Tarihi</label>
+                            <input type="date" class="form-control" id="qsGiris" required>
+                        </div>
+                        <div class="col-sm-4">
+                            <label><i class="bi bi-calendar-check me-1"></i>Çıkış Tarihi</label>
+                            <input type="date" class="form-control" id="qsCikis" required>
+                        </div>
+                        <div class="col-sm-4">
+                            <label><i class="bi bi-door-open me-1"></i>Oda Tipi</label>
+                            <select class="form-select" id="qsTip">
+                                <option value="">Tüm Tipler</option>
+                            </select>
+                        </div>
+                        <div class="col-12 d-flex flex-wrap justify-content-between align-items-center gap-2 pt-2">
+                            <span class="night-pill" id="qsGece"><i class="bi bi-moon-stars"></i> 3 Gece</span>
+                            <button type="submit" class="btn btn-gold px-4">
+                                <i class="bi bi-search me-1"></i>Müsaitlik Ara
+                            </button>
+                        </div>
+                    </form>
                 </div>
             </div>
 
-            <div class="tab-pane fade" id="registerPane">
-                <form id="registerForm">
-                    <div class="row g-2">
-                        <div class="col-md-6 mb-2">
-                            <label class="form-label">Ad</label>
-                            <input type="text" class="form-control" id="regAd" required>
+            <!-- Sag: Oncelikli Giris / Kayit Karti -->
+            <div class="col-lg-5" id="authBox">
+                <div class="auth-card p-4">
+                    <div class="text-center mb-3">
+                        <h4 class="font-display mb-1" style="color:var(--hotel-navy);">Hoş Geldiniz</h4>
+                        <div class="small text-muted">Devam etmek için giriş yapın veya misafir hesabı oluşturun</div>
+                    </div>
+
+                    <ul class="nav nav-pills nav-fill auth-tabs mb-3 p-1 rounded-3" style="background:#f3f2ed;" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="login-tab" data-bs-toggle="pill" data-bs-target="#loginPane" type="button">
+                                <i class="bi bi-box-arrow-in-right me-1"></i>Giriş Yap
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="register-tab" data-bs-toggle="pill" data-bs-target="#registerPane" type="button">
+                                <i class="bi bi-person-plus me-1"></i>Misafir Kaydı
+                            </button>
+                        </li>
+                    </ul>
+
+                    <div class="tab-content">
+                        <!-- Giris -->
+                        <div class="tab-pane fade show active" id="loginPane">
+                            <form id="loginForm">
+                                <div class="mb-3">
+                                    <label class="form-label small fw-semibold">Kullanıcı Adı</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-light"><i class="bi bi-person"></i></span>
+                                        <input type="text" class="form-control" id="loginUser" placeholder="örn. misafir" required>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label small fw-semibold">Şifre</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-light"><i class="bi bi-lock"></i></span>
+                                        <input type="password" class="form-control" id="loginPass" placeholder="••••••••" required>
+                                        <button class="btn btn-outline-secondary" type="button" onclick="togglePass('loginPass', this)" title="Şifreyi Göster/Gizle">
+                                            <i class="bi bi-eye"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-navy w-100 py-2">
+                                    <i class="bi bi-box-arrow-in-right me-1"></i>Giriş Yap
+                                </button>
+                            </form>
+
+                            <hr class="my-3">
+                            <div class="small text-muted mb-2 fw-semibold text-center">Hızlı Demo Girişi (formu otomatik doldurur)</div>
+                            <div class="row g-2">
+                                <div class="col-4">
+                                    <button type="button" class="demo-chip w-100" onclick="fillDemo('admin','admin123')">
+                                        <i class="bi bi-shield-lock d-block mb-1 fs-6"></i>Yönetici
+                                    </button>
+                                </div>
+                                <div class="col-4">
+                                    <button type="button" class="demo-chip w-100" onclick="fillDemo('resepsiyon','resepsiyon123')">
+                                        <i class="bi bi-bell d-block mb-1 fs-6"></i>Resepsiyon
+                                    </button>
+                                </div>
+                                <div class="col-4">
+                                    <button type="button" class="demo-chip w-100" onclick="fillDemo('misafir','misafir123')">
+                                        <i class="bi bi-person-heart d-block mb-1 fs-6"></i>Misafir
+                                    </button>
+                                </div>
+                            </div>
                         </div>
-                        <div class="col-md-6 mb-2">
-                            <label class="form-label">Soyad</label>
-                            <input type="text" class="form-control" id="regSoyad" required>
+
+                        <!-- Kayit -->
+                        <div class="tab-pane fade" id="registerPane">
+                            <form id="registerForm">
+                                <div class="row g-2">
+                                    <div class="col-6 mb-2">
+                                        <label class="form-label small fw-semibold mb-1">Ad</label>
+                                        <input type="text" class="form-control form-control-sm" id="regAd" required>
+                                    </div>
+                                    <div class="col-6 mb-2">
+                                        <label class="form-label small fw-semibold mb-1">Soyad</label>
+                                        <input type="text" class="form-control form-control-sm" id="regSoyad" required>
+                                    </div>
+                                </div>
+                                <div class="mb-2">
+                                    <label class="form-label small fw-semibold mb-1">TC / Pasaport No</label>
+                                    <input type="text" class="form-control form-control-sm" id="regKimlik" maxlength="20" required>
+                                </div>
+                                <div class="row g-2">
+                                    <div class="col-6 mb-2">
+                                        <label class="form-label small fw-semibold mb-1">Telefon</label>
+                                        <input type="text" class="form-control form-control-sm" id="regTelefon" placeholder="05xx..." required>
+                                    </div>
+                                    <div class="col-6 mb-2">
+                                        <label class="form-label small fw-semibold mb-1">Doğum Tarihi</label>
+                                        <input type="date" class="form-control form-control-sm" id="regDogum">
+                                    </div>
+                                </div>
+                                <div class="mb-2">
+                                    <label class="form-label small fw-semibold mb-1">E-posta</label>
+                                    <input type="email" class="form-control form-control-sm" id="regEposta" placeholder="ornek@gmail.com" required>
+                                </div>
+                                <div class="row g-2">
+                                    <div class="col-6 mb-3">
+                                        <label class="form-label small fw-semibold mb-1">Kullanıcı Adı</label>
+                                        <input type="text" class="form-control form-control-sm" id="regUser" minlength="3" required>
+                                    </div>
+                                    <div class="col-6 mb-3">
+                                        <label class="form-label small fw-semibold mb-1">Şifre</label>
+                                        <input type="password" class="form-control form-control-sm" id="regPass" minlength="6" required>
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-gold w-100 py-2">
+                                    <i class="bi bi-check2-circle me-1"></i>Kayıt Ol ve Giriş Yap
+                                </button>
+                            </form>
                         </div>
                     </div>
-                    <div class="mb-2">
-                        <label class="form-label">TC / Pasaport No</label>
-                        <input type="text" class="form-control" id="regKimlik" required>
-                    </div>
-                    <div class="row g-2">
-                        <div class="col-md-6 mb-2">
-                            <label class="form-label">Telefon</label>
-                            <input type="text" class="form-control" id="regTelefon" required>
-                        </div>
-                        <div class="col-md-6 mb-2">
-                            <label class="form-label">Doğum Tarihi</label>
-                            <input type="date" class="form-control" id="regDogum">
-                        </div>
-                    </div>
-                    <div class="mb-2">
-                        <label class="form-label">E-posta</label>
-                        <input type="email" class="form-control" id="regEposta" required>
-                    </div>
-                    <div class="row g-2">
-                        <div class="col-md-6 mb-3">
-                            <label class="form-label">Kullanıcı Adı</label>
-                            <input type="text" class="form-control" id="regUser" minlength="3" required>
-                        </div>
-                        <div class="col-md-6 mb-3">
-                            <label class="form-label">Şifre</label>
-                            <input type="password" class="form-control" id="regPass" minlength="6" required>
-                        </div>
-                    </div>
-                    <button type="submit" class="btn btn-success w-100">Kayıt Ol ve Giriş Yap</button>
-                </form>
+                </div>
             </div>
         </div>
     </div>
-</div>
+</section>
+
+<!-- Canli Musaitlik Sonuclari (arama yapilinca acilir) -->
+<section class="container my-4 d-none" id="quickResultsSection">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <div>
+            <h3 class="font-display mb-0" style="color:var(--hotel-navy);">Müsait Odalar</h3>
+            <div class="small text-muted" id="quickResultsInfo"></div>
+        </div>
+        <button class="btn btn-outline-secondary btn-sm" onclick="document.getElementById('quickResultsSection').classList.add('d-none')">
+            <i class="bi bi-x-lg me-1"></i>Sonuçları Gizle
+        </button>
+    </div>
+    <div class="row g-3" id="quickResultsGrid"></div>
+</section>
+
+<!-- Oda Tipleri Vitrini -->
+<section class="container my-5" id="odalarimiz">
+    <div class="text-center mb-4">
+        <div class="small text-uppercase fw-bold" style="color:var(--hotel-gold); letter-spacing:1.2px;">Konaklama Seçenekleri</div>
+        <h2 class="font-display mt-1" style="color:var(--hotel-navy);">Oda Tiplerimiz</h2>
+        <p class="text-muted mb-0">Temel gecelik fiyatlar gösterilir; rezervasyon toplamı seçilen tarihlerin sezon fiyatlarıyla otomatik hesaplanır.</p>
+    </div>
+    <div class="row g-4" id="showcaseGrid"></div>
+</section>
+
+<footer class="hotel-footer py-3 mt-5">
+    <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <span><strong class="text-white">Grand Aura Hotel</strong> — Otel Rezervasyon ve Konaklama Yönetim Sistemi</span>
+        <span>Spring Boot • MySQL 8.0 • JWT • Swagger UI</span>
+    </div>
+</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="/js/api.js"></script>
@@ -106,6 +237,134 @@
     if (API.getToken() && API.getRol()) {
         API.redirectByRole(API.getRol());
     }
+
+    setupDatePair('qsGiris', 'qsCikis', 'qsGece', 7, 3);
+    loadOdaTipleri();
+
+    function fillDemo(user, pass) {
+        const loginTab = new bootstrap.Tab(document.getElementById('login-tab'));
+        loginTab.show();
+        document.getElementById('loginUser').value = user;
+        document.getElementById('loginPass').value = pass;
+        document.getElementById('loginUser').focus();
+    }
+
+    function togglePass(inputId, btn) {
+        const el = document.getElementById(inputId);
+        const icon = btn.querySelector('i');
+        if (el.type === 'password') {
+            el.type = 'text';
+            icon.className = 'bi bi-eye-slash';
+        } else {
+            el.type = 'password';
+            icon.className = 'bi bi-eye';
+        }
+    }
+
+    function odaklanGiris() {
+        document.getElementById('authBox').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        showAlert('Rezervasyon işlemini tamamlamak için lütfen giriş yapın veya misafir hesabı oluşturun.', 'info');
+        setTimeout(() => document.getElementById('loginUser').focus(), 400);
+    }
+
+    async function loadOdaTipleri() {
+        try {
+            const tipler = await API.get('/api/oda-tipleri');
+            const sel = document.getElementById('qsTip');
+            tipler.forEach(t => {
+                const opt = document.createElement('option');
+                opt.value = t.id;
+                opt.textContent = `${tipLabel(t.ad)} (maks ${t.kapasite} kişi)`;
+                sel.appendChild(opt);
+            });
+
+            document.getElementById('showcaseGrid').innerHTML = tipler.map(t => `
+                <div class="col-md-4">
+                    <div class="room-card">
+                        <div class="room-card-banner ${tierClass(t.ad)}">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="badge bg-light text-dark"><i class="bi bi-people me-1"></i>Maks ${t.kapasite} Kişi</span>
+                                <span class="hotel-stars">★ ★ ★ ★ ★</span>
+                            </div>
+                            <h4 class="font-display mb-0 text-white">${esc(tipLabel(t.ad))} Oda</h4>
+                        </div>
+                        <div class="room-card-body">
+                            <p class="text-muted small mb-3">${esc(t.aciklama || 'Modern ve konforlu konaklama deneyimi.')}</p>
+                            <div class="d-flex flex-wrap gap-1 mb-3">
+                                <span class="amenity-chip"><i class="bi bi-wifi"></i> Wi-Fi</span>
+                                <span class="amenity-chip"><i class="bi bi-snow"></i> Klima</span>
+                                <span class="amenity-chip"><i class="bi bi-tv"></i> Smart TV</span>
+                            </div>
+                            <div class="mt-auto d-flex justify-content-between align-items-end pt-2 border-top">
+                                <div>
+                                    <div class="small text-muted">Temel gecelik</div>
+                                    <div class="room-price">${paraFormat(t.temelFiyat)}</div>
+                                </div>
+                                <button class="btn btn-sm btn-gold" onclick="odaklanGiris()">
+                                    <i class="bi bi-calendar-plus me-1"></i>Rezerve Et
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        } catch (err) {
+            showAlert(err.message);
+        }
+    }
+
+    document.getElementById('quickSearchForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const giris = document.getElementById('qsGiris').value;
+        const cikis = document.getElementById('qsCikis').value;
+        const tip = document.getElementById('qsTip').value;
+        try {
+            let url = `/api/odalar/bos?giris=${giris}&cikis=${cikis}`;
+            if (tip) url += `&odaTipiId=${tip}`;
+            const odalar = await API.get(url);
+            const sec = document.getElementById('quickResultsSection');
+            sec.classList.remove('d-none');
+            document.getElementById('quickResultsInfo').textContent =
+                `${tarihFormat(giris)} – ${tarihFormat(cikis)} (${geceHesapla(giris, cikis)} gece) için ${odalar.length} müsait oda bulundu.`;
+
+            const grid = document.getElementById('quickResultsGrid');
+            if (!odalar.length) {
+                grid.innerHTML = `<div class="col-12"><div class="hotel-card p-4 text-center text-muted"><i class="bi bi-calendar-x fs-3 d-block mb-2"></i>Seçilen tarihlerde müsait oda bulunamadı.</div></div>`;
+            } else {
+                grid.innerHTML = odalar.map(o => `
+                    <div class="col-md-6 col-lg-4">
+                        <div class="room-card">
+                            <div class="room-card-banner ${tierClass(o.odaTipi)}">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="badge bg-light text-dark">${esc(tipLabel(o.odaTipi))}</span>
+                                    <span class="small text-white-50">${o.kat}. Kat</span>
+                                </div>
+                                <h5 class="mb-0 fw-bold">Oda ${esc(o.odaNo)}</h5>
+                            </div>
+                            <div class="room-card-body">
+                                <div class="d-flex gap-2 mb-3">
+                                    <span class="amenity-chip"><i class="bi bi-people"></i> ${o.kapasite} Kişi</span>
+                                    <span class="amenity-chip"><i class="bi bi-moon-stars"></i> ${o.geceSayisi} Gece</span>
+                                </div>
+                                <div class="mt-auto d-flex justify-content-between align-items-end pt-2 border-top">
+                                    <div>
+                                        <div class="small text-muted">Toplam (${o.geceSayisi} gece)</div>
+                                        <div class="room-price">${paraFormat(o.toplamFiyat)}</div>
+                                    </div>
+                                    <button class="btn btn-sm btn-gold" onclick="odaklanGiris()">
+                                        <i class="bi bi-box-arrow-in-right me-1"></i>Giriş Yap &amp; Seç
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } catch (err) {
+            showAlert(err.message);
+        }
+    });
 
     document.getElementById('loginForm').addEventListener('submit', async (e) => {
         e.preventDefault();

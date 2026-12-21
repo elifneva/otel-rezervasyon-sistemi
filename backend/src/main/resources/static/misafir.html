@@ -3,17 +3,27 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Misafir Paneli - Otel Sistemi</title>
+    <title>Grand Aura Hotel — Misafir Paneli</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="/css/style.css" rel="stylesheet">
 </head>
 <body>
-<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+
+<nav class="navbar navbar-expand-lg navbar-dark hotel-navbar sticky-top">
     <div class="container">
-        <span class="navbar-brand">Otel Sistemi | Misafir Paneli</span>
+        <a class="hotel-brand" href="/misafir.html">
+            <span class="hotel-brand-mark"><i class="bi bi-building"></i></span>
+            <span>Grand Aura Hotel <span class="fs-6 fw-normal text-white-50">| Misafir</span></span>
+        </a>
         <div class="d-flex align-items-center gap-3">
             <span class="text-white small" id="navUser"></span>
-            <button class="btn btn-outline-light btn-sm" id="btnLogout">Çıkış</button>
+            <button class="btn btn-outline-light btn-sm" id="btnLogout">
+                <i class="bi bi-box-arrow-right me-1"></i>Çıkış
+            </button>
         </div>
     </div>
 </nav>
@@ -21,81 +31,126 @@
 <div id="alertBox"></div>
 
 <div class="container my-4">
-    <ul class="nav nav-tabs mb-3" role="tablist">
-        <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tabAra">Boş Oda Ara</button></li>
-        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabRez" id="btnTabRez">Rezervasyonlarım</button></li>
-        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabGecmis" id="btnTabGecmis">Geçmiş Konaklamalar</button></li>
+    <!-- Ust KPI Kartlari -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="kpi-card">
+                <div>
+                    <div class="kpi-label">Toplam Rezervasyon</div>
+                    <div class="kpi-value" id="kpiToplamRez">0</div>
+                </div>
+                <span class="kpi-icon kpi-navy"><i class="bi bi-calendar2-week"></i></span>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="kpi-card">
+                <div>
+                    <div class="kpi-label">Bekleyen / Onaylı</div>
+                    <div class="kpi-value" id="kpiAktifRez">0</div>
+                </div>
+                <span class="kpi-icon kpi-gold"><i class="bi bi-patch-check"></i></span>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="kpi-card">
+                <div>
+                    <div class="kpi-label">Konaklama Sayısı</div>
+                    <div class="kpi-value" id="kpiKonaklama">0</div>
+                </div>
+                <span class="kpi-icon kpi-green"><i class="bi bi-luggage"></i></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sekmeler -->
+    <ul class="nav nav-tabs hotel-tabs mb-3" role="tablist">
+        <li class="nav-item">
+            <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tabAra">
+                <i class="bi bi-search"></i>Oda Ara &amp; Rezerve Et
+            </button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabRez" id="btnTabRez">
+                <i class="bi bi-calendar-check"></i>Rezervasyonlarım
+            </button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabGecmis" id="btnTabGecmis">
+                <i class="bi bi-clock-history"></i>Konaklama Geçmişim
+            </button>
+        </li>
     </ul>
 
     <div class="tab-content">
-        <!-- Boş Oda Ara -->
+        <!-- Oda Ara & Rezerve Et -->
         <div class="tab-pane fade show active" id="tabAra">
-            <div class="card p-3 mb-3">
+            <div class="booking-bar mb-4">
                 <form id="searchForm" class="row g-2 align-items-end">
                     <div class="col-md-3">
-                        <label class="form-label">Giriş Tarihi</label>
+                        <label><i class="bi bi-calendar-event me-1"></i>Giriş Tarihi</label>
                         <input type="date" class="form-control" id="araGiris" required>
                     </div>
                     <div class="col-md-3">
-                        <label class="form-label">Çıkış Tarihi</label>
+                        <label><i class="bi bi-calendar-check me-1"></i>Çıkış Tarihi</label>
                         <input type="date" class="form-control" id="araCikis" required>
                     </div>
                     <div class="col-md-2">
-                        <label class="form-label">Oda Tipi</label>
+                        <label><i class="bi bi-door-open me-1"></i>Oda Tipi</label>
                         <select class="form-select" id="araTip">
-                            <option value="">Tümü</option>
+                            <option value="">Tüm Tipler</option>
                         </select>
                     </div>
                     <div class="col-md-2">
-                        <label class="form-label">Kişi Sayısı</label>
-                        <input type="number" class="form-control" id="araKisi" value="2" min="1" max="6" required>
+                        <label><i class="bi bi-people me-1"></i>Kişi Sayısı</label>
+                        <select class="form-select" id="araKisi">
+                            <option value="1">1 Misafir</option>
+                            <option value="2" selected>2 Misafir</option>
+                            <option value="3">3 Misafir</option>
+                            <option value="4">4 Misafir</option>
+                        </select>
                     </div>
                     <div class="col-md-2">
-                        <button type="submit" class="btn btn-primary w-100">Ara</button>
+                        <button type="submit" class="btn btn-gold w-100 py-2">
+                            <i class="bi bi-search me-1"></i>Ara
+                        </button>
+                    </div>
+                    <div class="col-12 d-flex justify-content-between align-items-center pt-2">
+                        <span class="night-pill" id="araGece"><i class="bi bi-moon-stars"></i> 3 Gece</span>
+                        <span class="small text-muted" id="araSonucBilgi"></span>
                     </div>
                 </form>
             </div>
 
-            <div class="card p-3">
-                <h6>Müsait Odalar</h6>
-                <div class="table-responsive">
-                    <table class="table table-hover align-middle mb-0">
-                        <thead>
-                        <tr>
-                            <th>Oda No</th>
-                            <th>Kat</th>
-                            <th>Oda Tipi</th>
-                            <th>Kapasite</th>
-                            <th>Gece</th>
-                            <th>Toplam Fiyat</th>
-                            <th></th>
-                        </tr>
-                        </thead>
-                        <tbody id="bosOdalarBody">
-                        <tr><td colspan="7" class="text-center text-muted">Tarih seçip "Ara" butonuna basın.</td></tr>
-                        </tbody>
-                    </table>
-                </div>
+            <div class="row g-3" id="bosOdalarGrid">
+                <div class="col-12 text-center text-muted py-5">Müsait odalar yükleniyor...</div>
             </div>
         </div>
 
         <!-- Rezervasyonlarım -->
         <div class="tab-pane fade" id="tabRez">
-            <div class="card p-3">
-                <h6>Rezervasyonlarım</h6>
+            <div class="hotel-card p-3 p-md-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <h5 class="font-display mb-0" style="color:var(--hotel-navy);">Rezervasyonlarım</h5>
+                    <div class="d-flex flex-wrap gap-1" id="rezFilterBar">
+                        <button type="button" class="filter-pill active" onclick="filterRez('', this)">Tümü</button>
+                        <button type="button" class="filter-pill" onclick="filterRez('beklemede', this)">Onay Bekleyen</button>
+                        <button type="button" class="filter-pill" onclick="filterRez('onayli', this)">Onaylanan</button>
+                        <button type="button" class="filter-pill" onclick="filterRez('tamamlandi', this)">Tamamlanan</button>
+                        <button type="button" class="filter-pill" onclick="filterRez('iptal', this)">İptal</button>
+                    </div>
+                </div>
                 <div class="table-responsive">
-                    <table class="table table-hover align-middle mb-0">
+                    <table class="table hotel-table table-hover align-middle mb-0">
                         <thead>
                         <tr>
-                            <th>#</th>
+                            <th>No</th>
                             <th>Oda</th>
                             <th>Tip</th>
-                            <th>Giriş</th>
-                            <th>Çıkış</th>
+                            <th>Giriş – Çıkış</th>
                             <th>Kişi</th>
-                            <th>Toplam</th>
+                            <th>Toplam Tutar</th>
                             <th>Durum</th>
-                            <th></th>
+                            <th class="text-end">İşlem</th>
                         </tr>
                         </thead>
                         <tbody id="rezBody"></tbody>
@@ -106,18 +161,18 @@
 
         <!-- Geçmiş Konaklamalar -->
         <div class="tab-pane fade" id="tabGecmis">
-            <div class="card p-3">
-                <h6>Geçmiş ve Aktif Konaklamalarım</h6>
+            <div class="hotel-card p-3 p-md-4">
+                <h5 class="font-display mb-3" style="color:var(--hotel-navy);">Konaklama Geçmişim</h5>
                 <div class="table-responsive">
-                    <table class="table table-hover align-middle mb-0">
+                    <table class="table hotel-table table-hover align-middle mb-0">
                         <thead>
                         <tr>
-                            <th>#</th>
+                            <th>Kayıt No</th>
                             <th>Oda</th>
-                            <th>Tip</th>
+                            <th>Oda Tipi</th>
                             <th>Gerçek Giriş</th>
                             <th>Gerçek Çıkış</th>
-                            <th>İşlemi Yapan</th>
+                            <th>Resepsiyon Personeli</th>
                         </tr>
                         </thead>
                         <tbody id="gecmisBody"></tbody>
@@ -128,22 +183,63 @@
     </div>
 </div>
 
+<!-- Rezervasyon Onay Modali -->
+<div class="modal fade" id="rezModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-calendar-check me-2"></i>Rezervasyon Özeti</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4" id="rezModalBody"></div>
+            <div class="modal-footer bg-light">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Vazgeç</button>
+                <button type="button" class="btn btn-gold px-4" id="btnConfirmRez">
+                    <i class="bi bi-check2-circle me-1"></i>Rezervasyonu Tamamla
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Iptal Onay Modali -->
+<div class="modal fade" id="iptalModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header modal-header-danger">
+                <h5 class="modal-title"><i class="bi bi-exclamation-triangle me-2"></i>Rezervasyon İptali</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <p class="mb-2">Aşağıdaki rezervasyonu iptal etmek istediğinize emin misiniz?</p>
+                <div class="p-3 rounded-3 bg-light border" id="iptalModalInfo"></div>
+            </div>
+            <div class="modal-footer bg-light">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Vazgeç</button>
+                <button type="button" class="btn btn-danger px-4" id="btnConfirmIptal">
+                    <i class="bi bi-x-circle me-1"></i>Evet, İptal Et
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="/js/api.js"></script>
 <script>
+    let rezModal, iptalModal;
+    let pendingRez = null, pendingIptalId = null;
+    let allRezList = [], activeRezFilter = '', lastBosOdalar = [];
+
     if (API.requireRole(['MISAFIR'])) {
         setupNavbarUser();
-        initDates();
+        rezModal = new bootstrap.Modal(document.getElementById('rezModal'));
+        iptalModal = new bootstrap.Modal(document.getElementById('iptalModal'));
+        setupDatePair('araGiris', 'araCikis', 'araGece', 7, 3);
         loadOdaTipleri();
+        araOdalar();
         loadRezervasyonlar();
         loadGecmis();
-    }
-
-    function initDates() {
-        const yarin = new Date(Date.now() + 86400000 * 7);
-        const cikis = new Date(Date.now() + 86400000 * 10);
-        document.getElementById('araGiris').value = yarin.toISOString().substring(0, 10);
-        document.getElementById('araCikis').value = cikis.toISOString().substring(0, 10);
     }
 
     async function loadOdaTipleri() {
@@ -153,7 +249,7 @@
             tipler.forEach(t => {
                 const opt = document.createElement('option');
                 opt.value = t.id;
-                opt.textContent = `${t.ad} (maks ${t.kapasite} kişi)`;
+                opt.textContent = `${tipLabel(t.ad)} (maks ${t.kapasite} kişi)`;
                 sel.appendChild(opt);
             });
         } catch (err) {
@@ -161,8 +257,12 @@
         }
     }
 
-    document.getElementById('searchForm').addEventListener('submit', async (e) => {
+    document.getElementById('searchForm').addEventListener('submit', (e) => {
         e.preventDefault();
+        araOdalar();
+    });
+
+    async function araOdalar() {
         const giris = document.getElementById('araGiris').value;
         const cikis = document.getElementById('araCikis').value;
         const tip = document.getElementById('araTip').value;
@@ -170,69 +270,48 @@
         try {
             let url = `/api/odalar/bos?giris=${giris}&cikis=${cikis}`;
             if (tip) url += `&odaTipiId=${tip}`;
-            const odalar = await API.get(url);
-            const tbody = document.getElementById('bosOdalarBody');
-            if (!odalar.length) {
-                tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted">Seçilen tarihlerde boş oda bulunamadı.</td></tr>';
+            lastBosOdalar = await API.get(url);
+            const grid = document.getElementById('bosOdalarGrid');
+            document.getElementById('araSonucBilgi').textContent =
+                `${tarihFormat(giris)} – ${tarihFormat(cikis)} • ${lastBosOdalar.length} oda müsait`;
+
+            if (!lastBosOdalar.length) {
+                grid.innerHTML = `<div class="col-12"><div class="hotel-card p-5 text-center text-muted"><i class="bi bi-calendar-x fs-1 d-block mb-2"></i>Seçilen tarihlerde boş oda bulunamadı. Farklı bir tarih aralığı deneyin.</div></div>`;
                 return;
             }
-            tbody.innerHTML = odalar.map(o => `
-                <tr>
-                    <td><strong>${esc(o.odaNo)}</strong></td>
-                    <td>${o.kat}</td>
-                    <td>${esc(o.odaTipi)}</td>
-                    <td>${o.kapasite}</td>
-                    <td>${o.geceSayisi}</td>
-                    <td>${paraFormat(o.toplamFiyat)}</td>
-                    <td class="text-end">
-                        <button class="btn btn-sm btn-success" ${kisi > o.kapasite ? 'disabled title="Kapasite yetersiz"' : ''}
-                            onclick="rezerveEt(${o.odaId}, '${giris}', '${cikis}', ${kisi})">
-                            Rezerve Et
-                        </button>
-                    </td>
-                </tr>
-            `).join('');
-        } catch (err) {
-            showAlert(err.message);
-        }
-    });
 
-    async function rezerveEt(odaId, giris, cikis, kisiSayisi) {
-        try {
-            await API.post('/api/rezervasyonlar', { odaId, giris, cikis, kisiSayisi });
-            showAlert('Rezervasyonunuz oluşturuldu.', 'success');
-            document.getElementById('searchForm').dispatchEvent(new Event('submit'));
-            loadRezervasyonlar();
-        } catch (err) {
-            showAlert(err.message);
-        }
-    }
-
-    async function loadRezervasyonlar() {
-        try {
-            const list = await API.get('/api/rezervasyonlar/benim');
-            const tbody = document.getElementById('rezBody');
-            if (!list.length) {
-                tbody.innerHTML = '<tr><td colspan="9" class="text-center text-muted">Rezervasyonunuz yok.</td></tr>';
-                return;
-            }
-            const bugun = new Date().toISOString().substring(0, 10);
-            tbody.innerHTML = list.map(r => {
-                const iptalOlur = (r.durum === 'beklemede' || r.durum === 'onayli') && r.girisTarihi > bugun;
+            grid.innerHTML = lastBosOdalar.map(o => {
+                const ort = o.geceSayisi > 0 ? Number(o.toplamFiyat) / o.geceSayisi : o.toplamFiyat;
+                const yetersiz = kisi > o.kapasite;
                 return `
-                    <tr>
-                        <td>${r.id}</td>
-                        <td><strong>${esc(r.odaNo)}</strong></td>
-                        <td>${esc(r.odaTipi)}</td>
-                        <td>${esc(r.girisTarihi)}</td>
-                        <td>${esc(r.cikisTarihi)}</td>
-                        <td>${r.kisiSayisi}</td>
-                        <td>${paraFormat(r.toplamFiyat)}</td>
-                        <td>${durumBadge(r.durum)}</td>
-                        <td class="text-end">
-                            ${iptalOlur ? `<button class="btn btn-sm btn-outline-danger" onclick="iptalEt(${r.id})">İptal Et</button>` : ''}
-                        </td>
-                    </tr>
+                    <div class="col-md-6 col-lg-4">
+                        <div class="room-card">
+                            <div class="room-card-banner ${tierClass(o.odaTipi)}">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="badge bg-light text-dark">${esc(tipLabel(o.odaTipi))}</span>
+                                    <span class="small text-white-50">${o.kat}. Kat</span>
+                                </div>
+                                <h5 class="mb-0 fw-bold">Oda ${esc(o.odaNo)}</h5>
+                            </div>
+                            <div class="room-card-body">
+                                <div class="d-flex flex-wrap gap-2 mb-3">
+                                    <span class="amenity-chip"><i class="bi bi-people"></i> Maks ${o.kapasite} Kişi</span>
+                                    <span class="amenity-chip"><i class="bi bi-moon-stars"></i> ${o.geceSayisi} Gece</span>
+                                    <span class="amenity-chip"><i class="bi bi-wifi"></i> Wi-Fi</span>
+                                </div>
+                                <div class="mt-auto pt-2 border-top d-flex justify-content-between align-items-end gap-2">
+                                    <div>
+                                        <div class="small text-muted">Ort. ${paraFormat(ort)} / gece</div>
+                                        <div class="room-price">${paraFormat(o.toplamFiyat)}</div>
+                                    </div>
+                                    <button class="btn btn-gold btn-sm px-3 py-2" ${yetersiz ? 'disabled title="Kapasite yetersiz"' : ''}
+                                        onclick="openRezModal(${o.odaId})">
+                                        ${yetersiz ? 'Kapasite Yetersiz' : '<i class="bi bi-calendar-plus me-1"></i>Rezerve Et'}
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 `;
             }).join('');
         } catch (err) {
@@ -240,32 +319,133 @@
         }
     }
 
-    async function iptalEt(id) {
-        if (!confirm('Rezervasyonu iptal etmek istediğinize emin misiniz?')) return;
+    function openRezModal(odaId) {
+        const o = lastBosOdalar.find(x => x.odaId === odaId);
+        if (!o) return;
+        const giris = document.getElementById('araGiris').value;
+        const cikis = document.getElementById('araCikis').value;
+        const kisiSayisi = Number(document.getElementById('araKisi').value);
+        pendingRez = { odaId, giris, cikis, kisiSayisi };
+
+        document.getElementById('rezModalBody').innerHTML = `
+            <div class="mb-3 p-3 rounded-3 text-white ${tierClass(o.odaTipi)}">
+                <div class="small text-white-50">${esc(tipLabel(o.odaTipi))} Oda • ${o.kat}. Kat</div>
+                <h4 class="font-display mb-0">Oda ${esc(o.odaNo)}</h4>
+            </div>
+            <div class="summary-row"><span class="text-muted">Giriş Tarihi</span><strong>${tarihFormat(giris)}</strong></div>
+            <div class="summary-row"><span class="text-muted">Çıkış Tarihi</span><strong>${tarihFormat(cikis)}</strong></div>
+            <div class="summary-row"><span class="text-muted">Konaklama Süresi</span><strong>${o.geceSayisi} Gece</strong></div>
+            <div class="summary-row"><span class="text-muted">Misafir Sayısı</span><strong>${kisiSayisi} Kişi</strong></div>
+            <div class="summary-row pt-2 mt-1 border-top border-2">
+                <span class="fw-bold">Toplam Sezon Tutarı</span>
+                <strong class="fs-5" style="color:var(--hotel-navy);">${paraFormat(o.toplamFiyat)}</strong>
+            </div>
+            <div class="small text-muted mt-3"><i class="bi bi-info-circle me-1"></i>Rezervasyonunuz resepsiyon onayına düşecektir. Onaylandığında e-posta bildirimi alırsınız.</div>
+        `;
+        rezModal.show();
+    }
+
+    document.getElementById('btnConfirmRez').addEventListener('click', async () => {
+        if (!pendingRez) return;
         try {
-            await API.put(`/api/rezervasyonlar/${id}/iptal`);
-            showAlert('Rezervasyon iptal edildi.', 'success');
+            await API.post('/api/rezervasyonlar', pendingRez);
+            rezModal.hide();
+            showAlert('Rezervasyonunuz başarıyla oluşturuldu! Resepsiyon onayından sonra e-posta bildirimi gönderilecektir.', 'success');
+            araOdalar();
             loadRezervasyonlar();
+        } catch (err) {
+            showAlert(err.message);
+        }
+    });
+
+    async function loadRezervasyonlar() {
+        try {
+            allRezList = await API.get('/api/rezervasyonlar/benim');
+            document.getElementById('kpiToplamRez').textContent = allRezList.length;
+            document.getElementById('kpiAktifRez').textContent =
+                allRezList.filter(r => r.durum === 'beklemede' || r.durum === 'onayli').length;
+            renderRezervasyonlar();
         } catch (err) {
             showAlert(err.message);
         }
     }
 
+    function filterRez(durum, btn) {
+        activeRezFilter = durum;
+        document.querySelectorAll('#rezFilterBar .filter-pill').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        renderRezervasyonlar();
+    }
+
+    function renderRezervasyonlar() {
+        const list = activeRezFilter ? allRezList.filter(r => r.durum === activeRezFilter) : allRezList;
+        const tbody = document.getElementById('rezBody');
+        if (!list.length) {
+            tbody.innerHTML = '<tr><td colspan="8" class="text-center text-muted py-4">Bu filtrede rezervasyon bulunamadı.</td></tr>';
+            return;
+        }
+        const bugun = bugunISO();
+        tbody.innerHTML = list.map(r => {
+            const iptalOlur = (r.durum === 'beklemede' || r.durum === 'onayli') && r.girisTarihi > bugun;
+            return `
+                <tr>
+                    <td class="text-muted fw-semibold">#${r.id}</td>
+                    <td><strong>Oda ${esc(r.odaNo)}</strong></td>
+                    <td>${esc(tipLabel(r.odaTipi))}</td>
+                    <td>${tarihFormat(r.girisTarihi)} <i class="bi bi-arrow-right mx-1 text-muted"></i> ${tarihFormat(r.cikisTarihi)}</td>
+                    <td>${r.kisiSayisi}</td>
+                    <td class="fw-semibold">${paraFormat(r.toplamFiyat)}</td>
+                    <td>${durumBadge(r.durum)}</td>
+                    <td class="text-end">
+                        ${iptalOlur
+                            ? `<button class="btn-del" onclick="openIptalModal(${r.id})"><i class="bi bi-x-circle"></i>İptal Et</button>`
+                            : '<span class="text-muted small">-</span>'}
+                    </td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    function openIptalModal(id) {
+        const r = allRezList.find(x => x.id === id);
+        if (!r) return;
+        pendingIptalId = id;
+        document.getElementById('iptalModalInfo').innerHTML = `
+            <div><strong>Rezervasyon #${r.id} — Oda ${esc(r.odaNo)}</strong> (${esc(tipLabel(r.odaTipi))})</div>
+            <div class="small text-muted">${tarihFormat(r.girisTarihi)} – ${tarihFormat(r.cikisTarihi)} • ${paraFormat(r.toplamFiyat)}</div>
+        `;
+        iptalModal.show();
+    }
+
+    document.getElementById('btnConfirmIptal').addEventListener('click', async () => {
+        if (!pendingIptalId) return;
+        try {
+            await API.put(`/api/rezervasyonlar/${pendingIptalId}/iptal`);
+            iptalModal.hide();
+            showAlert('Rezervasyonunuz iptal edildi.', 'success');
+            loadRezervasyonlar();
+            araOdalar();
+        } catch (err) {
+            showAlert(err.message);
+        }
+    });
+
     async function loadGecmis() {
         try {
             const list = await API.get('/api/konaklamalar/gecmis');
+            document.getElementById('kpiKonaklama').textContent = list.length;
             const tbody = document.getElementById('gecmisBody');
             if (!list.length) {
-                tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted">Konaklama kaydınız bulunmuyor.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-4">Henüz konaklama kaydınız bulunmuyor.</td></tr>';
                 return;
             }
             tbody.innerHTML = list.map(k => `
                 <tr>
-                    <td>${k.id}</td>
-                    <td><strong>${esc(k.odaNo)}</strong></td>
-                    <td>${esc(k.odaTipi)}</td>
+                    <td class="text-muted fw-semibold">#${k.id}</td>
+                    <td><strong>Oda ${esc(k.odaNo)}</strong></td>
+                    <td>${esc(tipLabel(k.odaTipi))}</td>
                     <td>${tarihSaatFormat(k.gercekGiris)}</td>
-                    <td>${k.gercekCikis ? tarihSaatFormat(k.gercekCikis) : '<span class="badge bg-info text-dark">Aktif</span>'}</td>
+                    <td>${k.gercekCikis ? tarihSaatFormat(k.gercekCikis) : '<span class="badge bg-info-subtle text-info-emphasis border border-info-subtle badge-durum"><i class="bi bi-door-open"></i>Aktif Konaklama</span>'}</td>
                     <td>${esc(k.personelAdSoyad)}</td>
                 </tr>
             `).join('');
