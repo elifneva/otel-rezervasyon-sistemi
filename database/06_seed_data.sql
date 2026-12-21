@@ -182,17 +182,8 @@ BEGIN
             SET v_gece = 1 + ((v_sayac * 3 + v_oda_index) MOD 4); -- 1..4 gece
             SET v_cikis = DATE_ADD(v_giris, INTERVAL v_gece DAY);
 
-            -- Ilk 2 oda: bugun giris yapacak garantili rezervasyon icin bugun araligini ayir
-            IF v_oda_index IN (1, 2) AND v_giris <= CURDATE() AND v_cikis > CURDATE() THEN
-                LEAVE tarih_loop;
-            END IF;
-            IF v_oda_index IN (1, 2) AND v_giris > DATE_SUB(CURDATE(), INTERVAL 2 DAY) AND v_giris < CURDATE() THEN
-                SET v_giris = DATE_ADD(CURDATE(), INTERVAL 4 DAY);
-                ITERATE tarih_loop;
-            END IF;
-
-            -- 3. ve 4. oda: bugun cikis yapacak acik konaklama icin son 2 gunu ayir
-            IF v_oda_index IN (3, 4) AND v_giris >= DATE_SUB(CURDATE(), INTERVAL 5 DAY) AND v_giris <= CURDATE() THEN
+            -- Oda 1-4: demo gunu garantili giris/cikis kayitlari icin son 3 gun ve sonrasi bos birakilir
+            IF v_oda_index IN (1, 2, 3, 4) AND v_cikis > DATE_SUB(CURDATE(), INTERVAL 3 DAY) THEN
                 LEAVE tarih_loop;
             END IF;
 
