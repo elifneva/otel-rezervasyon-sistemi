@@ -4,6 +4,20 @@ server:
 spring:
   application:
     name: otel-rezervasyon
+  config:
+    import: optional:file:./application-local.yml
+  mail:
+    host: ${MAIL_HOST:smtp.gmail.com}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+            required: true
   datasource:
     url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:otel_db}?serverTimezone=Europe/Istanbul&useUnicode=true&characterEncoding=utf8
     username: ${DB_USER:root}

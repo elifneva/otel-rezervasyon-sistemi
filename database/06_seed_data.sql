@@ -64,7 +64,7 @@ INSERT INTO ek_hizmet (ad, birim_fiyat) VALUES
 
 -- 5. Personel (8 kisi)
 INSERT INTO personel (ad, soyad, gorev, ise_giris_tarihi) VALUES
-('Ahmet', 'Yilmaz', 'yonetici', '2021-03-15'),
+('Elif', 'Öztürk', 'yonetici', '2021-03-15'),
 ('Elif', 'Demir', 'resepsiyon', '2022-06-01'),
 ('Mehmet', 'Kaya', 'resepsiyon', '2023-01-10'),
 ('Zeynep', 'Celik', 'resepsiyon', '2023-09-20'),

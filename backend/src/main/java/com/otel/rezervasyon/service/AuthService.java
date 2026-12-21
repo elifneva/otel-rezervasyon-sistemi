@@ -24,17 +24,20 @@ public class AuthService {
     private final KullaniciRepository kullaniciRepository;
     private final MisafirRepository misafirRepository;
     private final PasswordEncoder passwordEncoder;
+    private final EmailService emailService;
 
     public AuthService(AuthenticationManager authenticationManager,
                        JwtUtil jwtUtil,
                        KullaniciRepository kullaniciRepository,
                        MisafirRepository misafirRepository,
-                       PasswordEncoder passwordEncoder) {
+                       PasswordEncoder passwordEncoder,
+                       EmailService emailService) {
         this.authenticationManager = authenticationManager;
         this.jwtUtil = jwtUtil;
         this.kullaniciRepository = kullaniciRepository;
         this.misafirRepository = misafirRepository;
         this.passwordEncoder = passwordEncoder;
+        this.emailService = emailService;
     }
 
     public AuthResponse login(LoginRequest req) {
@@ -76,6 +79,7 @@ public class AuthService {
         kullanici = kullaniciRepository.save(kullanici);
 
         String adSoyad = misafir.getAd() + " " + misafir.getSoyad();
+        emailService.hosgeldinMailiGonder(misafir.getEposta(), adSoyad, kullanici.getKullaniciAdi());
         KullaniciPrincipal principal = new KullaniciPrincipal(
                 kullanici.getId(), kullanici.getKullaniciAdi(), kullanici.getSifreHash(),
                 "MISAFIR", adSoyad, misafir.getId(), null, true

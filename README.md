@@ -55,18 +55,33 @@ SOURCE 06_seed_data.sql;
 
 ### 2. Backend ve Frontend'i Çalıştırma
 
-Ortam değişkenleriyle MySQL bağlantı bilgilerini verebilirsiniz (varsayılan: `root` / `root`):
+Ortam değişkenleriyle MySQL bağlantı bilgilerini verebilirsiniz (varsayılan: `root` / boş şifre):
 
 ```powershell
 $env:DB_USER="root"
 $env:DB_PASS="SIFRENIZ"
 cd backend
-mvn spring-boot:run
+mvn -DskipTests package
+java -jar target\otel-rezervasyon-1.0.0.jar
 ```
 
+> **Windows Notu:** Proje yolunda Türkçe karakter (`Masaüstü` vb.) varsa `mvn spring-boot:run` `ClassNotFoundException` verebilir. Bu nedenle yukarıdaki gibi `java -jar target\otel-rezervasyon-1.0.0.jar` ile çalıştırılması önerilir.
 > Uygulama ilk açıldığında `DataInitializer` sınıfı BCrypt ile şifrelenmiş demo kullanıcıları otomatik oluşturur.
 
-### 3. Erişim Adresleri
+### 3. E-posta Bildirimi (Bonus - İsteğe Bağlı)
+
+Misafir kaydında hoş geldiniz maili ve rezervasyon onayında onay maili gönderilir. Gmail SMTP ile gerçek e-posta göndermek için `backend/application-local.yml` dosyasını oluşturun (`.gitignore` tarafından hariç tutulur, GitHub'a gönderilmez):
+
+```yaml
+spring:
+  mail:
+    username: sizinadresiniz@gmail.com
+    password: "16-haneli-uygulama-sifresi"
+```
+
+> Google hesabınızda 2 Adımlı Doğrulama açıkken https://myaccount.google.com/apppasswords adresinden 16 haneli bir Uygulama Şifresi oluşturup `password` alanına yazın. Dosya yoksa uygulama hatasız çalışır, yalnızca e-posta gönderimini atlayıp log yazar.
+
+### 4. Erişim Adresleri
 
 - **Web Arayüzü:** http://localhost:8080
 - **Swagger UI:** http://localhost:8080/swagger-ui.html
@@ -88,5 +103,5 @@ mvn spring-boot:run
 - [ ] ER diyagramı (3NF açıklaması ile)
 - [ ] İndeks performans raporu (ekran görüntüleri ve tablolar)
 - [ ] Postman koleksiyonu
-- [ ] E-posta bildirimi (bonus)
+- [x] E-posta bildirimi (bonus - kayıt ve rezervasyon onayı)
 - [ ] Tanıtım videosu senaryosu (çakışma engeli, ROLLBACK, trigger logları)

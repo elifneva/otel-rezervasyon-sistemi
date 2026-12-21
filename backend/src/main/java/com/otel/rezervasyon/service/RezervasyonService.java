@@ -24,15 +24,18 @@ public class RezervasyonService {
     private final OdaRepository odaRepository;
     private final MisafirRepository misafirRepository;
     private final OtelProcedureDao procedureDao;
+    private final EmailService emailService;
 
     public RezervasyonService(RezervasyonRepository rezervasyonRepository,
                               OdaRepository odaRepository,
                               MisafirRepository misafirRepository,
-                              OtelProcedureDao procedureDao) {
+                              OtelProcedureDao procedureDao,
+                              EmailService emailService) {
         this.rezervasyonRepository = rezervasyonRepository;
         this.odaRepository = odaRepository;
         this.misafirRepository = misafirRepository;
         this.procedureDao = procedureDao;
+        this.emailService = emailService;
     }
 
     public List<BosOdaDto> bosOdalar(LocalDate giris, LocalDate cikis, Integer odaTipiId) {
@@ -136,7 +139,18 @@ public class RezervasyonService {
         }
         rez.setDurum("onayli");
         rez = rezervasyonRepository.saveAndFlush(rez);
-        return toDto(rez);
+        RezervasyonDto dto = toDto(rez);
+        emailService.rezervasyonOnayMailiGonder(
+                rez.getMisafir().getEposta(),
+                dto.misafirAdSoyad(),
+                dto.id(),
+                dto.odaNo(),
+                dto.odaTipi(),
+                dto.girisTarihi(),
+                dto.cikisTarihi(),
+                dto.toplamFiyat()
+        );
+        return dto;
     }
 
     private RezervasyonDto toDto(Rezervasyon r) {
